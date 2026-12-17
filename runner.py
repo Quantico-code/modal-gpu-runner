@@ -40,24 +40,6 @@ WORK = pathlib.Path("/work")
 OUTPUT_DIR = WORK / "output"
 
 
-@app.function(
-    image=image,
-    gpu="A100-80GB",
-    volumes={str(WORK): volume},
-    secrets=[hf_secret],
-    timeout=60 * 60 * 6,  # hard cap of 6 hours per run
-    memory=32768,
-    env={
-        # Keep model/data caches on the persistent volume so big downloads
-        # (Hugging Face weights, torch caches...) survive between runs.
-        "HF_HOME": "/work/hf",
-        "TORCH_HOME": "/work/torch",
-        "GRADIO_CACHE": "/work/gradio",
-        # Never block on interactive logins or slow tokenizers.
-        "WANDB_MODE": "offline",
-        "TOKENIZERS_PARALLELISM": "false",
-    },
-)
 def _fetch_dataset(repo_id: str) -> None:
     """Download every file of a HF dataset repo onto the volume (by basename)."""
     import shutil as _shutil
@@ -87,6 +69,24 @@ def _fetch_dataset(repo_id: str) -> None:
         print(f"[dataset] saved {dest} ({dest.stat().st_size:,} bytes)", flush=True)
 
 
+@app.function(
+    image=image,
+    gpu="A100-80GB",
+    volumes={str(WORK): volume},
+    secrets=[hf_secret],
+    timeout=60 * 60 * 6,  # hard cap of 6 hours per run
+    memory=32768,
+    env={
+        # Keep model/data caches on the persistent volume so big downloads
+        # (Hugging Face weights, torch caches...) survive between runs.
+        "HF_HOME": "/work/hf",
+        "TORCH_HOME": "/work/torch",
+        "GRADIO_CACHE": "/work/gradio",
+        # Never block on interactive logins or slow tokenizers.
+        "WANDB_MODE": "offline",
+        "TOKENIZERS_PARALLELISM": "false",
+    },
+)
 def run_script(
     script: str,
     packages: str = "",
