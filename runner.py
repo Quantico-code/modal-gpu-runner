@@ -44,6 +44,9 @@ OUTPUT_DIR = WORK / "output"
         "HF_HOME": "/work/hf",
         "TORCH_HOME": "/work/torch",
         "GRADIO_CACHE": "/work/gradio",
+        # Never block on interactive logins or slow tokenizers.
+        "WANDB_MODE": "offline",
+        "TOKENIZERS_PARALLELISM": "false",
     },
 )
 def run_script(script: str, packages: str = "", hf_token: str = "") -> str:
@@ -60,6 +63,8 @@ def run_script(script: str, packages: str = "", hf_token: str = "") -> str:
             [sys.executable, "-m", "pip", "install", "--quiet", *packages.split()],
             check=True,
         )
+    else:
+        _auto_install(script)
 
     script_path = WORK / "script.py"
     script_path.write_text(script)
@@ -74,6 +79,44 @@ def run_script(script: str, packages: str = "", hf_token: str = "") -> str:
 
     saved = sorted(p.relative_to(OUTPUT_DIR) for p in OUTPUT_DIR.rglob("*") if p.is_file())
     return "Saved to /work/output: " + (", ".join(map(str, saved)) or "(nothing)")
+
+
+def _auto_install(script: str) -> None:
+    """Detect the script's third-party imports and pip-install them."""
+    import ast
+    import sys as _sys
+
+    try:
+        tree = ast.parse(script)
+    except SyntaxError:
+        return
+    mods = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            mods.update(a.name.split(".")[0] for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            mods.add(node.module.split(".")[0])
+    stdlib = set(_sys.stdlib_module_names)
+    alias = {
+        "sklearn": "scikit-learn",
+        "cv2": "opencv-python-headless",
+        "PIL": "pillow",
+        "yaml": "pyyaml",
+        "bs4": "beautifulsoup4",
+        "dotenv": "python-dotenv",
+        "dateutil": "python-dateutil",
+    }
+    names = sorted(
+        alias.get(m, m)
+        for m in mods
+        if m not in stdlib and m != "__future__" and not m.startswith("_")
+    )
+    if names:
+        print("Auto-installing detected packages:", " ".join(names), flush=True)
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "--quiet", *names],
+            check=True,
+        )
 
 
 @app.local_entrypoint()
