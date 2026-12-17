@@ -1381,6 +1381,19 @@ def train_real(args: argparse.Namespace) -> int:
     except TypeError:
         trainer = SFTTrainer(tokenizer=tokenizer, **trainer_kwargs)
 
+    # torch.compile + gradient-checkpointing recomputation can select a
+    # different compiled graph when a new tensor shape appears mid-run
+    # (pytorch/pytorch#166926) — this killed two runs ~30 min after resume.
+    # The upstream error message prescribes disabling Dynamo's LRU cache.
+    try:
+        import torch._dynamo
+
+        torch._dynamo.config.cache_size_limit = 64
+        torch._C._dynamo.eval_frame._set_lru_cache(False)
+        print("[fix] dynamo LRU cache disabled, cache_size_limit=64", flush=True)
+    except Exception as exc:
+        print(f"[fix] dynamo adjustments skipped: {type(exc).__name__}: {exc}", flush=True)
+
     trainer_args = getattr(trainer, "args", sft_config)
     actual_packing = bool(getattr(trainer_args, "packing", False))
     actual_padding_free = bool(getattr(trainer_args, "padding_free", False)) or bool(
