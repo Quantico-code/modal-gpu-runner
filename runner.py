@@ -53,6 +53,7 @@ def run_script(script: str, packages: str = "", hf_token: str = "") -> str:
     if hf_token:
         os.environ["HF_TOKEN"] = hf_token
         os.environ["HUGGING_FACE_HUB_TOKEN"] = hf_token
+    print("HF_TOKEN in container:", bool(os.environ.get("HF_TOKEN")))
 
     if packages:
         subprocess.run(
@@ -78,9 +79,7 @@ def run_script(script: str, packages: str = "", hf_token: str = "") -> str:
 @app.local_entrypoint()
 def main(script_path: str, packages: str = ""):
     hf_token = os.environ.get("HF_TOKEN", "")
-    if hf_token:
-        print("HF_TOKEN: present (script can authenticate with Hugging Face)")
-    else:
-        print("HF_TOKEN: not set (add the GitHub secret to enable HF uploads)")
+    if not hf_token:
+        print("Note: no HF_TOKEN from GitHub secrets (the Modal huggingface-secret still applies)")
     result = run_script.remote(pathlib.Path(script_path).read_text(), packages, hf_token)
     print(result)
