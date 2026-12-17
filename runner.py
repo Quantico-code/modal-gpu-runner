@@ -58,7 +58,42 @@ OUTPUT_DIR = WORK / "output"
         "TOKENIZERS_PARALLELISM": "false",
     },
 )
-def run_script(script: str, packages: str = "", hf_token: str = "", extra_args: str = "") -> str:
+def _fetch_dataset(repo_id: str) -> None:
+    """Download every file of a HF dataset repo onto the volume (by basename)."""
+    import shutil as _shutil
+
+    from huggingface_hub import hf_hub_download, list_repo_files
+
+    token = os.environ.get("HF_TOKEN")
+    files = [
+        f
+        for f in list_repo_files(repo_id, repo_type="dataset", token=token)
+        if not f.endswith(".gitattributes") and not f.endswith("/")
+    ]
+    for name in files:
+        dest = WORK / name.split("/")[-1]
+        if dest.exists():
+            print(f"[dataset] already present: {dest}", flush=True)
+            continue
+        print(f"[dataset] downloading {repo_id}/{name} ...", flush=True)
+        local = hf_hub_download(
+            repo_id=repo_id,
+            filename=name,
+            repo_type="dataset",
+            token=token,
+            local_dir=str(WORK / "_dataset_dl"),
+        )
+        _shutil.move(local, dest)
+        print(f"[dataset] saved {dest} ({dest.stat().st_size:,} bytes)", flush=True)
+
+
+def run_script(
+    script: str,
+    packages: str = "",
+    hf_token: str = "",
+    extra_args: str = "",
+    dataset_repo: str = "",
+) -> str:
     WORK.mkdir(parents=True, exist_ok=True)
     OUTPUT_DIR.mkdir(exist_ok=True)
 
@@ -66,6 +101,9 @@ def run_script(script: str, packages: str = "", hf_token: str = "", extra_args: 
         os.environ["HF_TOKEN"] = hf_token
         os.environ["HUGGING_FACE_HUB_TOKEN"] = hf_token
     print("HF_TOKEN in container:", bool(os.environ.get("HF_TOKEN")))
+
+    if dataset_repo:
+        _fetch_dataset(dataset_repo)
 
     if packages:
         subprocess.run(
@@ -135,11 +173,11 @@ def _auto_install(script: str) -> None:
 
 
 @app.local_entrypoint()
-def main(script_path: str, packages: str = "", extra_args: str = ""):
+def main(script_path: str, packages: str = "", extra_args: str = "", dataset_repo: str = ""):
     hf_token = os.environ.get("HF_TOKEN", "")
     if not hf_token:
         print("Note: no HF_TOKEN from GitHub secrets (the Modal huggingface-secret still applies)")
     result = run_script.remote(
-        pathlib.Path(script_path).read_text(), packages, hf_token, extra_args
+        pathlib.Path(script_path).read_text(), packages, hf_token, extra_args, dataset_repo
     )
     print(result)

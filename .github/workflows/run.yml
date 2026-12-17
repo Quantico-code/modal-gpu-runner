@@ -15,6 +15,10 @@ on:
         description: "Extra CLI args passed to the script (e.g. --smoke)"
         required: false
         default: ""
+      dataset_repo:
+        description: "HF dataset repo to fetch onto /work before running (empty = skip)"
+        required: false
+        default: "quantilimited/qwen4-deep-coding-400k"
 
 permissions:
   contents: read
@@ -40,6 +44,7 @@ jobs:
         env:
           SCRIPT: ${{ inputs.script }}
           ARGS: ${{ inputs.args }}
+          DATASET_REPO: ${{ inputs.dataset_repo }}
         run: |
           python3 - <<'PY'
           import os, pathlib, shutil
@@ -49,6 +54,7 @@ jobs:
           else:
               shutil.copy('train_qlora.py', 'script.py')
           pathlib.Path('args.txt').write_text(os.environ.get('ARGS', ''))
+          pathlib.Path('dataset_repo.txt').write_text(os.environ.get('DATASET_REPO', ''))
           PY
 
       - name: Run on Modal A100-80GB
@@ -56,7 +62,8 @@ jobs:
           modal run runner.py \
             --script-path script.py \
             --packages "$(cat packages.txt)" \
-            --extra-args "$(cat args.txt)"
+            --extra-args "$(cat args.txt)" \
+            --dataset-repo "$(cat dataset_repo.txt)"
 
       - name: Fetch output files
         if: always()
