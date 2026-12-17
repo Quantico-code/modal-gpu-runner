@@ -81,11 +81,16 @@ VISION_NAME_MARKERS = ("vision_tower", "visual", "vision_model")
 
 
 def iter_jsonl_gz(path: str | Path) -> Iterator[Dict[str, Any]]:
-    """Stream records from a .jsonl.gz (or plain .jsonl) file."""
+    """Stream records from a .jsonl.gz (or plain .jsonl) file.
+
+    Malformed lines are skipped with a warning rather than raising: a single
+    bad record deep in a multi-GB file must not kill a multi-hour run.
+    """
     path = Path(path)
     if not path.exists():
         raise FileNotFoundError(f"dataset not found: {path}")
     opener = gzip.open if path.suffix.lower() == ".gz" else open
+    skipped = 0
     with opener(path, "rt", encoding="utf-8") as fh:
         for lineno, line in enumerate(fh, 1):
             line = line.strip()
@@ -94,10 +99,18 @@ def iter_jsonl_gz(path: str | Path) -> Iterator[Dict[str, Any]]:
             try:
                 rec = json.loads(line)
             except json.JSONDecodeError as exc:
-                raise ValueError(f"{path}:{lineno}: invalid JSON: {exc}") from exc
+                skipped += 1
+                if skipped <= 20:
+                    print(f"[data] skipping malformed line {lineno}: {exc}", flush=True)
+                continue
             if not isinstance(rec, dict):
-                raise ValueError(f"{path}:{lineno}: record is not an object")
+                skipped += 1
+                if skipped <= 20:
+                    print(f"[data] skipping non-object record at line {lineno}", flush=True)
+                continue
             yield rec
+    if skipped:
+        print(f"[data] skipped {skipped} malformed records in total from {path}", flush=True)
 
 
 def allocate_holdout_counts(strata_sizes: Dict[Tuple[str, str], int], holdout_size: int) -> Dict[Tuple[str, str], int]:
@@ -272,18 +285,24 @@ def encode_record(
 
     Labels are -100 on the system/user prompt and on the assistant header; the
     assistant response and its end-of-turn token contribute to the loss.
+    Records that cannot be encoded (missing/broken messages) return None so a
+    single bad record never kills a long training run.
     """
-    messages = record.get("messages")
-    if not isinstance(messages, list) or len(messages) < 2:
-        raise ValueError(f"record {record.get('id')}: expected messages list")
-    full_text = tokenizer.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=False
-    )
-    prompt_text = tokenizer.apply_chat_template(
-        messages[:2], tokenize=False, add_generation_prompt=True
-    )
-    full_ids = list(tokenizer.encode(full_text, add_special_tokens=False))
-    prompt_ids = list(tokenizer.encode(prompt_text, add_special_tokens=False))
+    try:
+        messages = record.get("messages")
+        if not isinstance(messages, list) or len(messages) < 2:
+            return None, False
+        full_text = tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=False
+        )
+        prompt_text = tokenizer.apply_chat_template(
+            messages[:2], tokenize=False, add_generation_prompt=True
+        )
+        full_ids = list(tokenizer.encode(full_text, add_special_tokens=False))
+        prompt_ids = list(tokenizer.encode(prompt_text, add_special_tokens=False))
+    except Exception as exc:
+        print(f"[data] skipping unencodable record {record.get('id')}: {type(exc).__name__}: {exc}", flush=True)
+        return None, False
     prefix = _common_prefix_len(full_ids, prompt_ids)
     labels = list(full_ids)
     for i in range(prefix):
