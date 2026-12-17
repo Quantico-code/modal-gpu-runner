@@ -1176,21 +1176,37 @@ def train_real(args: argparse.Namespace) -> int:
             except (TypeError, ValueError):
                 meta_spe_int = None
             if meta_spe_int is not None and meta_spe_int != steps_per_epoch:
-                raise SystemExit(
-                    f"resume checkpoint was saved with steps_per_epoch={meta_spe_int}, but "
-                    f"the current run has steps_per_epoch={steps_per_epoch}. Keep the same "
-                    "dataset/split/max_seq_len/effective_batch/backend or start fresh."
-                )
+                if args.subset_records:
+                    # Continuation runs intentionally change the record window
+                    # (--subset-offset), so a different steps_per_epoch is
+                    # expected; the scheduler re-anchors at the resume step.
+                    print(
+                        f"[resume] note: checkpoint steps_per_epoch={meta_spe_int}, current "
+                        f"run has {steps_per_epoch} (continuation window changed)",
+                        flush=True,
+                    )
+                else:
+                    raise SystemExit(
+                        f"resume checkpoint was saved with steps_per_epoch={meta_spe_int}, but "
+                        f"the current run has steps_per_epoch={steps_per_epoch}. Keep the same "
+                        "dataset/split/max_seq_len/effective_batch/backend or start fresh."
+                    )
             meta_subset = ckpt_meta.get("subset_records")
             try:
                 meta_subset_int = int(meta_subset) if meta_subset is not None else 0
             except (TypeError, ValueError):
                 meta_subset_int = 0
-            if meta_subset_int != args.subset_records:
+            if meta_subset_int and args.subset_records and meta_subset_int != args.subset_records:
+                print(
+                    f"[resume] note: checkpoint subset_records={meta_subset_int}, current run has "
+                    f"{args.subset_records} (continuation window changed)",
+                    flush=True,
+                )
+            elif meta_subset_int != args.subset_records and not args.subset_records:
                 raise SystemExit(
-                    f"resume checkpoint was saved with subset_records={meta_subset_int}, but "
-                    f"the current run has --subset-records {args.subset_records}. Keep the "
-                    "same subset setting or start a fresh output directory."
+                    f"resume checkpoint was saved with subset_records={meta_subset_int}, but the "
+                    "current run trains the full dataset. Pass --subset-records to continue a "
+                    "subset run, or start a fresh output directory."
                 )
         completed = _read_completed_epochs(resume_path, steps_per_epoch)
         print(
