@@ -41,11 +41,25 @@ as approximate): Claude Opus 5.5 65.8% ± 3.1 · DeepSeek V4.1 Flash 1214 57.0%
 Caveat: today's release is one epoch on ~7k of 392k examples. Scores move
 further every monthly cycle as the trained fraction grows.
 
-## Plan
+## Comparison table — to be filled as measurements land
 
-1. Now: model released; human spot-checks vs base.
-2. Next cycle: run `eval_holdout.py` on base and trained (≈ $3–5), publish
-   scores to the model repo card.
-3. Later: serve the merged model with vLLM on Modal and run the official
-   `terminal-bench` harness (AA-style harness to match the 21.2% baseline)
-   for an apples-to-apples agentic number.
+Harness note: the official Terminal-Bench/FrontierCode/AutomationBench/AA
+harnesses are third-party or proprietary; rows marked "measured" use our own
+harness (`eval_holdout.py`, `gpqa_eval.py`) and are only comparable within
+themselves. Proprietary-harness numbers are predicted until a later cycle
+builds the official harnesses.
+
+| Benchmark | Base (published) | Trained (cycle 1) | Source |
+|---|---|---|---|
+| Terminal-Bench 4.1 | 21.2% | predicted 22–27% (official harness: next cycle) | AA, independent |
+| FrontierCode-AA 2.0 | 16.1% | predicted 17–22% | AA, independent |
+| AutomationBench-AA | 57.9% | predicted ≈ 58–61% | AA, independent |
+| DeepSWE v1.1 | 61.8 | predicted +1–3 | Qwen vendor |
+| NL2Repo | 51.7 | predicted +1–3 | Qwen vendor |
+| GPQA | 86.9 | predicted unchanged (out of domain; `gpqa_eval.py` ready) | Qwen vendor |
+| **Dataset holdout (8k)** | measured | **measured** | our `eval_holdout.py` |
+
+Frontier context (Terminal-Bench 4.1, Claude Code harness): Opus 5.5 65.8%,
+DeepSeek V4.1 Flash 1214 57.0%, Opus 5 53.3%. Our base measured 21.2% on the
+same benchmark version under AA's harness — different harness, treat the gap
+as approximate.
