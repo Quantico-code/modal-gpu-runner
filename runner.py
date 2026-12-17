@@ -33,7 +33,7 @@ image = (
     # caps transformers at 5.18), then transformers 5.27, which is the first
     # release that knows Qwen4-35B-A3B's architecture (model_type qwen4_moe).
     .pip_install("unsloth")
-    .pip_install("transformers==5.27.0", "tiktoken", "datasets>=4.7.0,<5.0.0")
+    .pip_install("transformers==5.27.0", "tiktoken", "datasets")
     .run_commands(
         "pip install --no-deps trl==1.15.0",
         "pip install --no-deps --force-reinstall "
