@@ -1467,6 +1467,25 @@ def train_real(args: argparse.Namespace) -> int:
         )
         print(f"[save] final checkpoint: {final_checkpoint}", flush=True)
         print(f"[save] summary: {output_dir / 'training_summary.json'}", flush=True)
+        if args.merge_on_stop:
+            # Strict-timing runs: even when the clock stops training early,
+            # merge what was learned so a usable model is always produced.
+            merged_dir = output_dir / "merged"
+            try:
+                _merge_and_save(model, tokenizer, merged_dir, args.merge_method, backend)
+                print(f"[save] merged model saved to {merged_dir} ({args.merge_method})", flush=True)
+                summary.update(
+                    {
+                        "merged_dir": str(merged_dir),
+                        "merge_method": args.merge_method,
+                        "status": "timeout_merged",
+                    }
+                )
+                (output_dir / "training_summary.json").write_text(
+                    json.dumps(summary, indent=2), encoding="utf-8"
+                )
+            except Exception as exc:
+                print(f"[error] merge-on-stop failed: {exc}", flush=True)
         _publish_artifacts(Path(args.artifact_dir), output_dir, args.split_file, ())
         print(
             f"[{'timeout' if timed_out else 'stop'}] saved checkpoint at step={global_step}/{max_steps} "
@@ -1755,6 +1774,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--smoke-records", type=int, default=DEFAULT_SMOKE_RECORDS)
     p.add_argument("--smoke-steps", type=int, default=DEFAULT_SMOKE_STEPS)
     p.add_argument("--mock-model", action="store_true", help="CPU-only mock smoke (no GPU)")
+    p.add_argument(
+        "--merge-on-stop",
+        action="store_true",
+        help="also merge the model when a run stops on its time budget, so a usable "
+        "model always exists (adds the merge time after training stops)",
+    )
     return p
 
 
