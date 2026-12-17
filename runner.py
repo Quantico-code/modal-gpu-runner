@@ -40,6 +40,10 @@ image = (
         "pip install --no-deps --force-reinstall "
         "'unsloth @ git+https://github.com/unslothai/unsloth' "
         "'unsloth_zoo @ git+https://github.com/unslothai/unsloth-zoo'",
+        # Qwen4's Gated DeltaNet layers fall back to a slow reference
+        # implementation without causal_conv1d; a fast wheel may not exist for
+        # this torch build, so keep it best-effort (the script falls back too).
+        "pip install causal-conv1d || echo 'causal-conv1d unavailable; using reference implementation'",
     )
 )
 
