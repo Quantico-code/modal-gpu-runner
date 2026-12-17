@@ -21,6 +21,10 @@ app = modal.App("script-runner")
 volume = modal.Volume.from_name("runner-work", create_if_missing=True)
 # Volumes grow as needed and cost $0.09/GiB/month; 1 TiB/month is free.
 
+# Injects HF_TOKEN into the container (managed in the Modal dashboard),
+# so scripts can authenticate with Hugging Face without any token in code.
+hf_secret = modal.Secret.from_name("huggingface-secret")
+
 image = modal.Image.debian_slim(python_version="3.11")
 
 WORK = pathlib.Path("/work")
@@ -31,6 +35,7 @@ OUTPUT_DIR = WORK / "output"
     image=image,
     gpu="A100-80GB",
     volumes={str(WORK): volume},
+    secrets=[hf_secret],
     timeout=60 * 60 * 6,  # hard cap of 6 hours per run
     memory=32768,
     env={
