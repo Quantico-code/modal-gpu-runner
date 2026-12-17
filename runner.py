@@ -14,6 +14,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import time
 
 import modal
 
@@ -129,7 +130,15 @@ def run_script(
     cmd = [sys.executable, str(script_path)]
     if extra_args:
         cmd.extend(extra_args.split())
-    proc = subprocess.run(cmd, cwd=str(WORK), env=env)
+    # Run the script while periodically committing the volume: without this,
+    # a hard kill (credit exhaustion, preemption) would lose every checkpoint
+    # the script saved, since uncommitted volume writes vanish with the
+    # container.
+    proc = subprocess.Popen(cmd, cwd=str(WORK), env=env)
+    while proc.poll() is None:
+        time.sleep(300)
+        volume.commit()
+    proc.wait()
     volume.commit()
 
     if proc.returncode != 0:

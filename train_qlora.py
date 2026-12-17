@@ -305,6 +305,7 @@ def pack_generator(
     limit_records: Optional[int] = None,
     loop: bool = False,
     pack: bool = True,
+    offset_records: int = 0,
 ) -> Iterator[Dict[str, Any]]:
     """Stream records, tokenize, mask prompts, and yield training rows.
 
@@ -312,6 +313,9 @@ def pack_generator(
     (the document lengths inside the row, as expected by TRL's packed collator).
     When pack=False, each row holds exactly one record and seq_lengths has one
     entry; this is used by the unpacked transformers fallback.
+
+    With offset_records set, the first N non-holdout records are skipped so a
+    resumed run can train on fresh examples (records offset+1 .. offset+limit).
     """
     while True:
         buf_ids: List[int] = []
@@ -322,6 +326,8 @@ def pack_generator(
             if holdout_ids and record.get("id") in holdout_ids:
                 continue
             seen += 1
+            if seen <= offset_records:
+                continue
             encoded, _ = encode_record(tokenizer, record, max_seq_len)
             if encoded is not None:
                 ids, labels = encoded
@@ -337,7 +343,7 @@ def pack_generator(
                         buf_ids, buf_labels, seq_lengths = [], [], []
                 else:
                     yield {"input_ids": ids, "labels": labels, "seq_lengths": [len(ids)]}
-            if limit_records is not None and seen >= limit_records:
+            if limit_records is not None and seen >= offset_records + limit_records:
                 break
         if pack and buf_ids:
             yield {"input_ids": buf_ids, "labels": buf_labels, "seq_lengths": seq_lengths}
@@ -405,6 +411,7 @@ def compute_token_stats(
     chunk_size: int = 64,
     progress_every: int = 25600,
     limit_records: Optional[int] = None,
+    offset_records: int = 0,
 ) -> Dict[str, Any]:
     """Measure real token lengths on the (training or full) split.
 
@@ -425,7 +432,9 @@ def compute_token_stats(
     )
     if workers == 1:
         _stats_worker_init(model_id)
-        for batch in _iter_record_batches(dataset_path, holdout_ids, batch_size, limit_records):
+        for batch in _iter_record_batches(
+            dataset_path, holdout_ids, batch_size, limit_records, offset_records
+        ):
             for i in range(0, len(batch), chunk_size):
                 lengths.extend(_stats_worker(batch[i : i + chunk_size]))
             n += len(batch)
@@ -435,7 +444,9 @@ def compute_token_stats(
         with ProcessPoolExecutor(
             max_workers=workers, initializer=_stats_worker_init, initargs=(model_id,)
         ) as ex:
-            for batch in _iter_record_batches(dataset_path, holdout_ids, batch_size, limit_records):
+            for batch in _iter_record_batches(
+                dataset_path, holdout_ids, batch_size, limit_records, offset_records
+            ):
                 chunks = [batch[i : i + chunk_size] for i in range(0, len(batch), chunk_size)]
                 for part in ex.map(_stats_worker, chunks):
                     lengths.extend(part)
@@ -480,6 +491,7 @@ def _iter_record_batches(
     holdout_ids: Optional[set[str]],
     batch_size: int,
     limit_records: Optional[int] = None,
+    offset_records: int = 0,
 ) -> Iterator[List[Dict[str, Any]]]:
     batch: List[Dict[str, Any]] = []
     seen = 0
@@ -487,11 +499,13 @@ def _iter_record_batches(
         if holdout_ids and rec.get("id") in holdout_ids:
             continue
         seen += 1
+        if seen <= offset_records:
+            continue
         batch.append(rec)
         if len(batch) >= batch_size:
             yield batch
             batch = []
-        if limit_records is not None and seen >= limit_records:
+        if limit_records is not None and seen >= offset_records + limit_records:
             break
     if batch:
         yield batch
@@ -1108,6 +1122,7 @@ def train_real(args: argparse.Namespace) -> int:
             holdout_ids=holdout_ids,
             workers=args.stats_workers,
             limit_records=args.subset_records or None,
+            offset_records=args.subset_offset,
         )
         (output_dir / "token_stats.json").write_text(
             json.dumps(token_stats, indent=2), encoding="utf-8"
@@ -1281,6 +1296,7 @@ def train_real(args: argparse.Namespace) -> int:
         tokenizer=data_tokenizer,
         max_seq_len=args.max_seq_len,
         limit_records=args.smoke_records if args.smoke else (args.subset_records or None),
+        offset_records=0 if args.smoke else args.subset_offset,
         # The generator repeats the dataset; max_steps bounds the run.  This
         # keeps mid-epoch resume (skip_first_batches) working across epochs.
         loop=True,
@@ -1299,6 +1315,7 @@ def train_real(args: argparse.Namespace) -> int:
         "lora_targets": args.lora_targets,
         "dataset": args.dataset,
         "subset_records": args.subset_records or None,
+        "subset_offset": args.subset_offset,
         "split_file": None if args.smoke else str(args.split_file),
     }
     sft_config = _make_sft_config(
@@ -1672,6 +1689,13 @@ def build_parser() -> argparse.ArgumentParser:
         default=0,
         help="train on only the first N non-holdout records per epoch (0 = full dataset)",
     )
+    p.add_argument(
+        "--subset-offset",
+        type=int,
+        default=0,
+        help="skip the first N non-holdout records before the subset window, so continuation "
+        "runs train on fresh examples (use with --resume and --epochs k+1)",
+    )
     p.add_argument("--max-seq-len", type=int, default=DEFAULT_MAX_SEQ_LEN)
     p.add_argument("--epochs", type=int, default=1, help="total epochs to train (default 1)")
     p.add_argument("--effective-batch", type=int, default=DEFAULT_EFFECTIVE_BATCH)
@@ -1731,6 +1755,8 @@ def validate_args(args: argparse.Namespace) -> None:
         raise SystemExit("--holdout-size must be non-negative")
     if args.subset_records < 0:
         raise SystemExit("--subset-records must be non-negative")
+    if args.subset_offset < 0:
+        raise SystemExit("--subset-offset must be non-negative")
     if args.save_seconds <= 0:
         raise SystemExit("--save-seconds must be positive")
     if args.timeout_seconds <= 0:
