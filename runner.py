@@ -25,7 +25,16 @@ volume = modal.Volume.from_name("runner-work", create_if_missing=True)
 # so scripts can authenticate with Hugging Face without any token in code.
 hf_secret = modal.Secret.from_name("huggingface-secret")
 
-image = modal.Image.debian_slim(python_version="3.11")
+image = modal.Image.debian_slim(python_version="3.11").pip_install(
+    "torch",
+    "transformers",
+    "datasets",
+    "accelerate",
+    "peft",
+    "trl",
+    "bitsandbytes",
+    "huggingface_hub",
+).pip_install("unsloth")
 
 WORK = pathlib.Path("/work")
 OUTPUT_DIR = WORK / "output"
@@ -49,7 +58,7 @@ OUTPUT_DIR = WORK / "output"
         "TOKENIZERS_PARALLELISM": "false",
     },
 )
-def run_script(script: str, packages: str = "", hf_token: str = "") -> str:
+def run_script(script: str, packages: str = "", hf_token: str = "", extra_args: str = "") -> str:
     WORK.mkdir(parents=True, exist_ok=True)
     OUTPUT_DIR.mkdir(exist_ok=True)
 
@@ -71,7 +80,10 @@ def run_script(script: str, packages: str = "", hf_token: str = "") -> str:
 
     env = os.environ.copy()
     env["PYTHONUNBUFFERED"] = "1"
-    proc = subprocess.run([sys.executable, str(script_path)], cwd=str(WORK), env=env)
+    cmd = [sys.executable, str(script_path)]
+    if extra_args:
+        cmd.extend(extra_args.split())
+    proc = subprocess.run(cmd, cwd=str(WORK), env=env)
     volume.commit()
 
     if proc.returncode != 0:
@@ -96,6 +108,9 @@ def _auto_install(script: str) -> None:
             mods.update(a.name.split(".")[0] for a in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
             mods.add(node.module.split(".")[0])
+    # flash-attn compiles from source (slow, failure-prone) and the training
+    # script falls back to sdpa without it; never auto-install it.
+    mods.discard("flash_attn")
     stdlib = set(_sys.stdlib_module_names)
     alias = {
         "sklearn": "scikit-learn",
@@ -120,9 +135,11 @@ def _auto_install(script: str) -> None:
 
 
 @app.local_entrypoint()
-def main(script_path: str, packages: str = ""):
+def main(script_path: str, packages: str = "", extra_args: str = ""):
     hf_token = os.environ.get("HF_TOKEN", "")
     if not hf_token:
         print("Note: no HF_TOKEN from GitHub secrets (the Modal huggingface-secret still applies)")
-    result = run_script.remote(pathlib.Path(script_path).read_text(), packages, hf_token)
+    result = run_script.remote(
+        pathlib.Path(script_path).read_text(), packages, hf_token, extra_args
+    )
     print(result)

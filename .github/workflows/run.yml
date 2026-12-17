@@ -11,6 +11,10 @@ on:
         description: "pip packages to install first (space-separated, optional)"
         required: false
         default: ""
+      args:
+        description: "Extra CLI args passed to the script (e.g. --smoke)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -35,16 +39,24 @@ jobs:
       - name: Write script
         env:
           SCRIPT: ${{ inputs.script }}
-          PACKAGES: ${{ inputs.packages }}
+          ARGS: ${{ inputs.args }}
         run: |
-          python3 -c "import os, pathlib; pathlib.Path('script.py').write_text(os.environ['SCRIPT'])"
-          python3 -c "import os, pathlib; pathlib.Path('packages.txt').write_text(os.environ.get('PACKAGES',''))"
+          python3 - <<'PY'
+          import os, pathlib, shutil
+          s = os.environ.get('SCRIPT', '')
+          if s.strip():
+              pathlib.Path('script.py').write_text(s)
+          else:
+              shutil.copy('train_qlora.py', 'script.py')
+          pathlib.Path('args.txt').write_text(os.environ.get('ARGS', ''))
+          PY
 
       - name: Run on Modal A100-80GB
         run: |
           modal run runner.py \
             --script-path script.py \
-            --packages "$(cat packages.txt)"
+            --packages "$(cat packages.txt)" \
+            --extra-args "$(cat args.txt)"
 
       - name: Fetch output files
         if: always()
