@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       script:
-        description: "Python script to run (save anything you want back to /work/output)"
-        required: true
-        type: string
+        description: "Python script to run (save anything you want back to /work/output); leave empty to run the committed train_qlora.py"
+        required: false
+        default: ""
       packages:
         description: "pip packages to install first (space-separated, optional)"
         required: false
