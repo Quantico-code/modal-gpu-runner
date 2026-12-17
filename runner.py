@@ -9,6 +9,7 @@ uploaded as a workflow artifact. The volume persists between runs, so it can
 also be used as scratch space for large downloads (models, datasets...).
 """
 
+import importlib.util
 import os
 import pathlib
 import subprocess
@@ -25,16 +26,21 @@ volume = modal.Volume.from_name("runner-work", create_if_missing=True)
 # so scripts can authenticate with Hugging Face without any token in code.
 hf_secret = modal.Secret.from_name("huggingface-secret")
 
-image = modal.Image.debian_slim(python_version="3.11").pip_install(
-    "torch",
-    "transformers",
-    "datasets",
-    "accelerate",
-    "peft",
-    "trl",
-    "bitsandbytes",
-    "huggingface_hub",
-).pip_install("unsloth")
+image = (
+    modal.Image.debian_slim(python_version="3.11")
+    .apt_install("git")
+    # Install order mirrors Unsloth's own Qwen4 notebooks: unsloth first (it
+    # caps transformers at 5.18), then transformers 5.27, which is the first
+    # release that knows Qwen4-35B-A3B's architecture (model_type qwen4_moe).
+    .pip_install("unsloth")
+    .pip_install("transformers==5.27.0", "tiktoken", "datasets>=4.7.0,<5.0.0")
+    .run_commands(
+        "pip install --no-deps trl==1.15.0",
+        "pip install --no-deps --force-reinstall "
+        "'unsloth @ git+https://github.com/unslothai/unsloth' "
+        "'unsloth_zoo @ git+https://github.com/unslothai/unsloth-zoo'",
+    )
+)
 
 WORK = pathlib.Path("/work")
 OUTPUT_DIR = WORK / "output"
@@ -75,7 +81,9 @@ def _fetch_dataset(repo_id: str) -> None:
     volumes={str(WORK): volume},
     secrets=[hf_secret],
     timeout=60 * 60 * 6,  # hard cap of 6 hours per run
-    memory=32768,
+    # Qwen4-35B-A3B carries a ~90 GiB n-gram (engram) table that Unsloth
+    # streams from host RAM/disk, so give the container plenty of it.
+    memory=65536,
     env={
         # Keep model/data caches on the persistent volume so big downloads
         # (Hugging Face weights, torch caches...) survive between runs.
@@ -132,7 +140,7 @@ def run_script(
 
 
 def _auto_install(script: str) -> None:
-    """Detect the script's third-party imports and pip-install them."""
+    """Detect the script's third-party imports and pip-install the missing ones."""
     import ast
     import sys as _sys
 
@@ -159,15 +167,21 @@ def _auto_install(script: str) -> None:
         "dotenv": "python-dotenv",
         "dateutil": "python-dateutil",
     }
-    names = sorted(
+    missing = [
         alias.get(m, m)
-        for m in mods
-        if m not in stdlib and m != "__future__" and not m.startswith("_")
-    )
-    if names:
-        print("Auto-installing detected packages:", " ".join(names), flush=True)
+        for m in sorted(mods)
+        if m not in stdlib
+        and m != "__future__"
+        and not m.startswith("_")
+        # Never reinstall anything the image already provides: pip would
+        # happily "fix" transformers/unsloth pins and break the loading of
+        # newer architectures.
+        and importlib.util.find_spec(m) is None
+    ]
+    if missing:
+        print("Auto-installing missing packages:", " ".join(missing), flush=True)
         subprocess.run(
-            [sys.executable, "-m", "pip", "install", "--quiet", *names],
+            [sys.executable, "-m", "pip", "install", "--quiet", *missing],
             check=True,
         )
 

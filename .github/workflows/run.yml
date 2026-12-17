@@ -44,6 +44,7 @@ jobs:
         env:
           SCRIPT: ${{ inputs.script }}
           ARGS: ${{ inputs.args }}
+          PACKAGES: ${{ inputs.packages }}
           DATASET_REPO: ${{ inputs.dataset_repo }}
         run: |
           python3 - <<'PY'
@@ -53,6 +54,7 @@ jobs:
               pathlib.Path('script.py').write_text(s)
           else:
               shutil.copy('train_qlora.py', 'script.py')
+          pathlib.Path('packages.txt').write_text(os.environ.get('PACKAGES', ''))
           pathlib.Path('args.txt').write_text(os.environ.get('ARGS', ''))
           pathlib.Path('dataset_repo.txt').write_text(os.environ.get('DATASET_REPO', ''))
           PY
