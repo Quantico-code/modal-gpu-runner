@@ -1,39 +1,45 @@
-# Benchmarks — published results and predictions
+# Benchmarks — published results for our base model, and predictions
 
-Published: Terminal-Bench 4.1 (tbench.ai, agent = Claude Code / mini-swe-agent,
-66 real terminal tasks, resolution rate, Dec 2026 leaderboard).
+## Qwen4-35B-A3B — published scores for the actual base model
 
-| Model | Published TB 4.1 score |
-|---|---|
-| Claude Opus 5.5 (max) | 65.8% ± 3.1 |
-| DeepSeek V4.1 Flash 1214 (max) | 57.0% ± 3.6 |
-| Claude Opus 5 (xhigh) | 53.3% ± 3.1 |
-| Qwen4 Max (xhigh, mini-swe-agent) | 45.2% ± 3.5 — best published Qwen4 |
+From the launch chart and independent runs (checked 14 Dec 2026; independent
+rows measured by Artificial Analysis at xhigh reasoning effort):
 
-## Our model
+| Benchmark | Qwen4-35B-A3B | Who measured |
+|---|---|---|
+| **Terminal-Bench 4.1** | **21.2%** | Artificial Analysis (independent) |
+| FrontierCode-AA 2.0 | 16.1% | Artificial Analysis |
+| AutomationBench-AA | 57.9% | Artificial Analysis |
+| AA Intelligence Index v5.0.2 | 25 | Artificial Analysis |
+| AA-Briefcase v1.1 (Elo) | 1486 | Artificial Analysis |
+| DeepSWE v1.1 (agentic coding) | 61.8 | Qwen (vendor run) |
+| NL2Repo | 51.7 | Qwen (vendor run) |
+| GPQA | 86.9 | Qwen (vendor run) |
+| HealthBench Professional | 47.4 | Qwen (vendor run) |
+| APEX-Agents v1.1 | 59.0 | cited to Mercor |
 
-Qwen4-35B-A3B base (21.3B total / 3B active MoE) + LoRA fine-tune on the
-deep-coding SFT dataset. Cycle 1: ~7,000 examples (~73M tokens, 1 epoch).
+Frontier reference points (official tbench.ai board, Terminal-Bench 4.1,
+Claude Code harness — a different harness, so treat cross-harness comparisons
+as approximate): Claude Opus 5.5 65.8% ± 3.1 · DeepSeek V4.1 Flash 1214 57.0%
+± 3.6 · Opus 5 53.3% ± 3.1.
 
-No published Terminal-Bench score exists for Qwen4-35B-A3B. Prediction, with
-reasoning:
+## Prediction for the trained model (cycle 1, ~7k examples)
 
-- **Expect little to no movement on Terminal-Bench itself.** TB is agentic:
-  multi-step tool use inside a container. Our SFT is single-turn code
-  generation; it does not teach tool-use loops, and 7k examples cannot. The
-  base model has no published agentic score either; as a 3B-active open MoE
-  with a good harness it would land far below the frontier, plausibly in the
-  5–20% range. Predicted trained-model delta: **+0 to +5 points**, concentrated
-  in the code-writing-heavy tasks.
-- **Expect clear, visible gains on in-domain evaluation.** Training loss fell
-  0.37 → 0.066 — the model strongly adapted to the dataset's format. The
-  dataset ships an 8,000-example holdout: measuring holdout loss and sample
-  quality base vs trained is the honest first benchmark, and it is what
-  `eval_holdout.py` does (~1–2 GPU-hours per model).
-- **Do not expect frontier proximity.** Opus 5.5 at 65.8% reflects frontier
-  scale plus massive RL/tool-use post-training. A 21B open MoE with 7k SFT
-  examples is a different league; the value of this project is a controllable,
-  cheap, domain-tuned open model — not leaderboard rank.
+- **Terminal-Bench 4.1: base 21.2% → predicted ~22–27%.** The SFT is
+  single-turn code generation, not agentic tool-use, so the gain concentrates
+  in code-writing-heavy tasks. A +1 to +6 point move is the honest range;
+  if the deep-coding distribution matches the tasks closely it lands at the
+  top of that range (Flash-Next, the model this base was sized against,
+  sits at 24.2%).
+- FrontierCode-AA 2.0: 16.1% → ~17–22% (same reasoning).
+- DeepSWE / NL2Repo (vendor harness): 61.8 / 51.7 → small gains plausible,
+  these are closer to our training distribution.
+- **In-domain (the dataset's own 8k holdout): this is where the difference
+  will be unmistakable** — training loss 0.37 → 0.066 during training. Run
+  `eval_holdout.py` on base and trained for the measured number.
+
+Caveat: today's release is one epoch on ~7k of 392k examples. Scores move
+further every monthly cycle as the trained fraction grows.
 
 ## Plan
 
@@ -41,4 +47,5 @@ reasoning:
 2. Next cycle: run `eval_holdout.py` on base and trained (≈ $3–5), publish
    scores to the model repo card.
 3. Later: serve the merged model with vLLM on Modal and run the official
-   `terminal-bench` harness on a task subset for a real agentic number.
+   `terminal-bench` harness (AA-style harness to match the 21.2% baseline)
+   for an apples-to-apples agentic number.
