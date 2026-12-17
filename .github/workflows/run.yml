@@ -19,6 +19,14 @@ on:
         description: "HF dataset repo to fetch onto /work before running (empty = skip)"
         required: false
         default: "quantilimited/qwen4-deep-coding-400k"
+      publish_repo:
+        description: "HF repo to upload the trained model to (empty = skip)"
+        required: false
+        default: "quantilimited/qwen4-35b-a3b-deep-coding"
+      publish_source:
+        description: "Directory on /work to publish (default: the merged model)"
+        required: false
+        default: "/work/checkpoints/pass1/merged"
 
 permissions:
   contents: read
@@ -72,6 +80,18 @@ jobs:
         run: |
           mkdir -p artifacts
           modal volume get runner-work output artifacts/output || true
+
+      - name: Publish to Hugging Face
+        if: always()
+        env:
+          PUBLISH_REPO: ${{ inputs.publish_repo }}
+          PUBLISH_SOURCE: ${{ inputs.publish_source }}
+        run: |
+          if [ -n "$PUBLISH_REPO" ]; then
+            modal run publish.py --source "$PUBLISH_SOURCE" --repo-id "$PUBLISH_REPO"
+          else
+            echo "Publish skipped (no publish_repo given)."
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
