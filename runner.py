@@ -19,7 +19,7 @@ import modal
 app = modal.App("script-runner")
 
 volume = modal.Volume.from_name("runner-work", create_if_missing=True)
-VOLUME_SIZE_GIB = 200  # volume storage; 1 TiB/month is included free
+# Volumes grow as needed and cost $0.09/GiB/month; 1 TiB/month is free.
 
 image = modal.Image.debian_slim(python_version="3.11")
 
@@ -33,6 +33,13 @@ OUTPUT_DIR = WORK / "output"
     volumes={str(WORK): volume},
     timeout=60 * 60 * 6,  # hard cap of 6 hours per run
     memory=32768,
+    env={
+        # Keep model/data caches on the persistent volume so big downloads
+        # (Hugging Face weights, torch caches...) survive between runs.
+        "HF_HOME": "/work/hf",
+        "TORCH_HOME": "/work/torch",
+        "GRADIO_CACHE": "/work/gradio",
+    },
 )
 def run_script(script: str, packages: str = "") -> str:
     WORK.mkdir(parents=True, exist_ok=True)
