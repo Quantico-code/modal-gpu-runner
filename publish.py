@@ -31,11 +31,14 @@ def publish(source: str, repo_id: str, repo_type: str = "model", public: bool = 
     if not src.exists():
         return f"source not found on volume: {src} (nothing published)"
     print(f"[publish] uploading {src} -> {repo_id} ({repo_type}) ...", flush=True)
+    # Wipe the remote first so each publish is a clean snapshot (stale files
+    # from previous merges must not linger next to new shards).
     api.upload_folder(
         folder_path=str(src),
         repo_id=repo_id,
         repo_type=repo_type,
         token=token,
+        delete_patterns=["*"],
     )
     return f"uploaded {src} to https://huggingface.co/{'datasets/' if repo_type == 'dataset' else ''}{repo_id}"
 
