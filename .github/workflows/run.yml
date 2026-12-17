@@ -1,0 +1,58 @@
+name: Run script on A100
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "Python script to run (save anything you want back to /work/output)"
+        required: true
+        type: string
+      packages:
+        description: "pip packages to install first (space-separated, optional)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Modal CLI
+        run: pip install modal
+
+      - name: Write script
+        env:
+          SCRIPT: ${{ inputs.script }}
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          python3 -c "import os, pathlib; pathlib.Path('script.py').write_text(os.environ['SCRIPT'])"
+          python3 -c "import os, pathlib; pathlib.Path('packages.txt').write_text(os.environ.get('PACKAGES',''))"
+
+      - name: Run on Modal A100-80GB
+        run: |
+          modal run runner.py \
+            --script-path script.py \
+            --packages "$(cat packages.txt)"
+
+      - name: Fetch output files
+        if: always()
+        run: |
+          mkdir -p artifacts
+          modal volume get runner-work output artifacts/output || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: output
+          path: artifacts
