@@ -404,12 +404,15 @@ def compute_token_stats(
     batch_size: int = 256,
     chunk_size: int = 64,
     progress_every: int = 25600,
+    limit_records: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Measure real token lengths on the (training or full) split.
 
     Streams the .gz file; tokenization runs in worker processes using the
     tokenizer-compat fast tokenizer.  Returns median/p95/max and the number of
     records cut at max_seq_len, plus the exact packed-row count for the split.
+    With limit_records set, only the first N non-holdout records are measured,
+    matching a --subset-records run.
     """
     workers = max(1, int(workers))
     t0 = time.time()
@@ -422,7 +425,7 @@ def compute_token_stats(
     )
     if workers == 1:
         _stats_worker_init(model_id)
-        for batch in _iter_record_batches(dataset_path, holdout_ids, batch_size):
+        for batch in _iter_record_batches(dataset_path, holdout_ids, batch_size, limit_records):
             for i in range(0, len(batch), chunk_size):
                 lengths.extend(_stats_worker(batch[i : i + chunk_size]))
             n += len(batch)
@@ -432,7 +435,7 @@ def compute_token_stats(
         with ProcessPoolExecutor(
             max_workers=workers, initializer=_stats_worker_init, initargs=(model_id,)
         ) as ex:
-            for batch in _iter_record_batches(dataset_path, holdout_ids, batch_size):
+            for batch in _iter_record_batches(dataset_path, holdout_ids, batch_size, limit_records):
                 chunks = [batch[i : i + chunk_size] for i in range(0, len(batch), chunk_size)]
                 for part in ex.map(_stats_worker, chunks):
                     lengths.extend(part)
@@ -476,15 +479,20 @@ def _iter_record_batches(
     dataset_path: str | Path,
     holdout_ids: Optional[set[str]],
     batch_size: int,
+    limit_records: Optional[int] = None,
 ) -> Iterator[List[Dict[str, Any]]]:
     batch: List[Dict[str, Any]] = []
+    seen = 0
     for rec in iter_jsonl_gz(dataset_path):
         if holdout_ids and rec.get("id") in holdout_ids:
             continue
+        seen += 1
         batch.append(rec)
         if len(batch) >= batch_size:
             yield batch
             batch = []
+        if limit_records is not None and seen >= limit_records:
+            break
     if batch:
         yield batch
 
@@ -1099,6 +1107,7 @@ def train_real(args: argparse.Namespace) -> int:
             args.max_seq_len,
             holdout_ids=holdout_ids,
             workers=args.stats_workers,
+            limit_records=args.subset_records or None,
         )
         (output_dir / "token_stats.json").write_text(
             json.dumps(token_stats, indent=2), encoding="utf-8"
@@ -1156,6 +1165,17 @@ def train_real(args: argparse.Namespace) -> int:
                     f"resume checkpoint was saved with steps_per_epoch={meta_spe_int}, but "
                     f"the current run has steps_per_epoch={steps_per_epoch}. Keep the same "
                     "dataset/split/max_seq_len/effective_batch/backend or start fresh."
+                )
+            meta_subset = ckpt_meta.get("subset_records")
+            try:
+                meta_subset_int = int(meta_subset) if meta_subset is not None else 0
+            except (TypeError, ValueError):
+                meta_subset_int = 0
+            if meta_subset_int != args.subset_records:
+                raise SystemExit(
+                    f"resume checkpoint was saved with subset_records={meta_subset_int}, but "
+                    f"the current run has --subset-records {args.subset_records}. Keep the "
+                    "same subset setting or start a fresh output directory."
                 )
         completed = _read_completed_epochs(resume_path, steps_per_epoch)
         print(
@@ -1260,7 +1280,7 @@ def train_real(args: argparse.Namespace) -> int:
         holdout_ids=holdout_ids,
         tokenizer=data_tokenizer,
         max_seq_len=args.max_seq_len,
-        limit_records=args.smoke_records if args.smoke else None,
+        limit_records=args.smoke_records if args.smoke else (args.subset_records or None),
         # The generator repeats the dataset; max_steps bounds the run.  This
         # keeps mid-epoch resume (skip_first_batches) working across epochs.
         loop=True,
@@ -1278,6 +1298,7 @@ def train_real(args: argparse.Namespace) -> int:
         "effective_batch": args.effective_batch,
         "lora_targets": args.lora_targets,
         "dataset": args.dataset,
+        "subset_records": args.subset_records or None,
         "split_file": None if args.smoke else str(args.split_file),
     }
     sft_config = _make_sft_config(
@@ -1645,6 +1666,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--prepare-split-only", action="store_true")
     p.add_argument("--token-stats-only", action="store_true")
     p.add_argument("--stats-workers", type=int, default=min(8, os.cpu_count() or 4))
+    p.add_argument(
+        "--subset-records",
+        type=int,
+        default=0,
+        help="train on only the first N non-holdout records per epoch (0 = full dataset)",
+    )
     p.add_argument("--max-seq-len", type=int, default=DEFAULT_MAX_SEQ_LEN)
     p.add_argument("--epochs", type=int, default=1, help="total epochs to train (default 1)")
     p.add_argument("--effective-batch", type=int, default=DEFAULT_EFFECTIVE_BATCH)
@@ -1702,6 +1729,8 @@ def validate_args(args: argparse.Namespace) -> None:
         raise SystemExit("--epochs must be positive")
     if args.holdout_size < 0:
         raise SystemExit("--holdout-size must be non-negative")
+    if args.subset_records < 0:
+        raise SystemExit("--subset-records must be non-negative")
     if args.save_seconds <= 0:
         raise SystemExit("--save-seconds must be positive")
     if args.timeout_seconds <= 0:
