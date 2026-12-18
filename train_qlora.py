@@ -22,6 +22,7 @@ import json
 import math
 import os
 import random
+import re
 import shutil
 import sys
 import time
@@ -837,13 +838,25 @@ def _make_sft_config(
     )
     if backend == "transformers":
         kwargs["gradient_checkpointing_kwargs"] = {"use_reentrant": False}
-    try:
-        return SFTConfig(**kwargs)
-    except TypeError:
-        # Older TRL uses max_seq_length instead of max_length.
-        if "max_length" in kwargs:
-            kwargs["max_seq_length"] = kwargs.pop("max_length")
-        return SFTConfig(**kwargs)
+    # Older TRL uses max_seq_length instead of max_length; newer TRL/transformers
+    # versions drop or rename other TrainingArguments knobs (warmup_ratio was
+    # rejected outright by trl 1.15).  Rename/drop whatever it rejects, one
+    # kwarg per retry, instead of failing the whole run over a scheduler knob.
+    for _attempt in range(8):
+        try:
+            return SFTConfig(**kwargs)
+        except TypeError as exc:
+            match = re.search(r"unexpected keyword argument '(\w+)'", str(exc))
+            if not match or match.group(1) not in kwargs:
+                raise
+            dropped = match.group(1)
+            if dropped == "max_length":
+                kwargs["max_seq_length"] = kwargs.pop("max_length")
+                print("[warn] SFTConfig uses max_seq_length (older TRL)", flush=True)
+                continue
+            kwargs.pop(dropped)
+            print(f"[warn] SFTConfig rejected {dropped!r}; dropping it (defaults apply)", flush=True)
+    raise RuntimeError("SFTConfig kept rejecting its kwargs; refusing to start with a wrong config")
 
 
 def _make_progress_callback(
