@@ -53,6 +53,9 @@ OUTPUT_DIR = "/work/checkpoints/pass2b"
         # Fewer fragmentation-driven OOMs when PEFT adds adapters on top of a
         # nearly full 80 GB card.
         "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+        # Rebalance the bf16 split: GPU 1 OOM'd during the MoE expert gather
+        # with the 54/60 default (it also carries LoRA + optimizer state).
+        "MAX_MEMORY_MAP": "0=58GiB,1=50GiB",
         # Skip the ~1h full token-stats pass: the time-boxed run needs the
         # budget for training steps, not tokenizing 392k records first.
         "SKIP_TOKEN_STATS": "1",

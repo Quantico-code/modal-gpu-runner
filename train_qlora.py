@@ -730,7 +730,18 @@ def _load_transformers_model(args: argparse.Namespace):
                 "mlp.experts.gate_up_proj",
                 "mlp.experts.down_proj",
             ]
-            model = get_peft_model(model, LoraConfig(**lora_kwargs))
+            if args.precision == "bf16":
+                # PEFT's default casts every adapter to fp32 (~8.8 GB here);
+                # bf16 adapters halve adapter + optimizer memory, which the
+                # nearly full cards need. TRL's own docs recommend this.
+                try:
+                    model = get_peft_model(
+                        model, LoraConfig(**lora_kwargs), autocast_adapter_dtype=False
+                    )
+                except TypeError:
+                    model = get_peft_model(model, LoraConfig(**lora_kwargs))
+            else:
+                model = get_peft_model(model, LoraConfig(**lora_kwargs))
         except Exception as exc:
             # A failed attempt leaves a partially injected adapter behind;
             # re-running get_peft_model on top would double-inject.  Fail
@@ -741,7 +752,15 @@ def _load_transformers_model(args: argparse.Namespace):
                 "fall back, or adapters would be injected twice."
             )
     else:
-        model = get_peft_model(model, LoraConfig(**lora_kwargs))
+        if args.precision == "bf16":
+            try:
+                model = get_peft_model(
+                    model, LoraConfig(**lora_kwargs), autocast_adapter_dtype=False
+                )
+            except TypeError:
+                model = get_peft_model(model, LoraConfig(**lora_kwargs))
+        else:
+            model = get_peft_model(model, LoraConfig(**lora_kwargs))
     return model, tokenizer
 
 
