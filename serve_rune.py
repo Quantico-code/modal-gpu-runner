@@ -30,7 +30,7 @@ app = modal.App("rune-serve")
 
 from runner import hf_secret, image as base_image, volume  # noqa: E402
 
-image = base_image.pip_install("fastapi", "uvicorn")
+image = base_image.add_local_file("runner.py", "/root/runner.py").pip_install("fastapi", "uvicorn")
 
 
 def _load():
