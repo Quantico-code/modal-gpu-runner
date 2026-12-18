@@ -98,7 +98,7 @@ def _load():
 def _make_api(model, tokenizer):
     import torch
     from fastapi import FastAPI
-    from fastapi.responses import StreamingResponse
+    from fastapi.responses import JSONResponse, StreamingResponse
 
     thinking = os.environ.get("RUNE_THINKING", "0") == "1"
     api = FastAPI(title="Rune 1")
@@ -124,7 +124,9 @@ def _make_api(model, tokenizer):
 
     def complete(text, max_new, temperature, stop):
         enc = tokenizer(text, return_tensors="pt")
-        ids = enc.input_ids.to(model.device)
+        # Keep the prompt within the GPU's spare memory: the model has ~17 GB
+        # free next to its ~68 GB of weights and the logits are ~0.5 MB/token.
+        ids = enc.input_ids[:, -6000:].to(model.device)
         kwargs = dict(max_new_tokens=max_new, pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id)
         if temperature and temperature > 0:
             kwargs.update(do_sample=True, temperature=float(temperature))
@@ -145,14 +147,22 @@ def _make_api(model, tokenizer):
 
     @api.post("/v1/chat/completions")
     def chat_completions(payload: dict):
+        import traceback
+
         messages = payload.get("messages") or []
         prompt = render(messages)
-        max_new = int(payload.get("max_completion_tokens") or payload.get("max_tokens") or 1024)
+        max_new = min(int(payload.get("max_completion_tokens") or payload.get("max_tokens") or 512), 512)
         stop = payload.get("stop") or []
         if isinstance(stop, str):
             stop = [stop]
 
-        reply, finish, n_prompt, n_new = complete(prompt, max_new, payload.get("temperature"), stop)
+        print(f"[req] {len(messages)} msgs, prompt chars={len(prompt)}, max_new={max_new}", flush=True)
+        try:
+            reply, finish, n_prompt, n_new = complete(prompt, max_new, payload.get("temperature"), stop)
+        except Exception as exc:  # noqa: BLE001
+            print("[req] failed: " + "".join(traceback.format_exc(limit=-6)), flush=True)
+            return JSONResponse({"error": f"{type(exc).__name__}: {exc}"[:500]}, status_code=500)
+        print(f"[req] replied {n_new} tokens, finish={finish}", flush=True)
         cid = f"chatcmpl-{uuid.uuid4().hex[:16]}"
         created = int(time.time())
 
@@ -208,6 +218,7 @@ def _make_api(model, tokenizer):
     cpu=8,
     memory=65536,
     timeout=60 * 60 * 6,
+    max_containers=1,
 )
 @modal.web_server(8000, startup_timeout=900)
 def serve():

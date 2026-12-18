@@ -10,7 +10,7 @@ on:
       limit:
         description: "Max tasks per version (harbor -l)"
         required: false
-        default: "2"
+        default: "1"
 
 permissions:
   contents: read
@@ -18,7 +18,7 @@ permissions:
 jobs:
   tb:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 50
     env:
       MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
       MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
