@@ -11,11 +11,12 @@ tags:
   - 4-bit
   - quantized
   - rune
+  - bf16
 ---
 
 # Rune 1
 
-**Rune 1** is Quanti AI's most powerful release ever: a fast, smart open-weights coding model — 35B total parameters with 3.2B active per token (sparse mixture-of-experts), released as a 4-bit quantized checkpoint that runs on a single consumer GPU.
+**Rune 1** is Quanti AI's most powerful release ever: a fast, smart open-weights coding model — 35B total parameters with 3.2B active per token (sparse mixture-of-experts). It ships in two builds: the 4-bit (NF4) merged checkpoint in this repository, and a full-quality 16-bit (BF16) merge in [quantilimited/rune-1-bf16](https://huggingface.co/quantilimited/rune-1-bf16). Both run on a single consumer GPU.
 
 It was trained on a large private deep-coding corpus: 400,000 examples of real-world software work — whole-repo reads, cross-file edits, test-driven fixes and build repair — with response-only supervision over long 24k-token packed rows.
 
@@ -25,44 +26,64 @@ It was trained on a large private deep-coding corpus: 400,000 examples of real-w
 - Repo-scale reasoning: finding the right file, the right function, the right fix
 - Local, private coding assistance without sending code to a hosted API
 
+## Downloads
+
+| Build | Repository | Size | Notes |
+|---|---|---|---|
+| 4-bit (NF4) merged | this repo — `quantilimited/rune-1` | 64.1 GB | loads on a 24 GB GPU (~22 GB in memory) |
+| 16-bit (BF16) merge | [`quantilimited/rune-1-bf16`](https://huggingface.co/quantilimited/rune-1-bf16) | ~70 GB | full quality, no quantization loss; an 80 GB GPU, or CPU offload |
+
+Prefer the 16-bit merge when memory allows — it preserves quality. Pick the 4-bit build when you need it to fit on a 24 GB GPU.
+
 ## How big is it, really?
 
 | | Rune 1 | Typical frontier coding model |
 |---|---|---|
 | Total parameters | 35B | 200B+ |
 | Active parameters / token | 3.2B | all of them |
-| Release format | 4-bit (NF4) | 16-bit |
-| Disk footprint | ~64 GB | 400 GB+ |
+| Release format | 4-bit (NF4) and 16-bit (BF16) | 16-bit |
+| Disk footprint | ~64 GB (4-bit) · ~70 GB (16-bit) | 400 GB+ |
 | Runs on | one consumer GPU | data-centre hardware only |
 
 Because only 3.2B parameters are active per token, inference is fast despite the size — and the 4-bit release means it fits where a dense model of similar quality would not.
 
 ## Benchmarks
 
-Cycle 1 covers a small slice of the 400k training set; results below are published scores for the untrained base configuration and predictions for the first trained checkpoint. Rows marked *predicted* will be re-measured each monthly cycle as the trained fraction grows.
+No official benchmark has been run on Rune 1 yet — the Terminal-Bench 4.1 and FrontierCode-AA runs are the next cycle's job. The one measured signal so far is in-domain: on the training distribution's own held-out set, loss fell from 0.37 to 0.0144 over cycle 1 — the clearest signal of what the model learned.
 
-| Benchmark | Base | Rune 1 (cycle 1) | Source |
+### Terminal-Bench 4.1 — where the field sits
+
+Resolution rates from the official Terminal-Bench 4.1 board (tbench.ai, 18 December 2026), plus two independent rows where noted. Harnesses, reasoning effort and agents differ per row, so treat cross-harness comparisons as approximate. Rune 1's own row is still pending.
+
+| Model | Terminal-Bench 4.1 | Harness · effort | Source |
 |---|---|---|---|
-| Terminal-Bench 4.1 | 21.2% | predicted 22–27% | Artificial Analysis, independent |
-| FrontierCode-AA 2.0 | 16.1% | predicted 17–22% | Artificial Analysis, independent |
-| AutomationBench-AA | 57.9% | predicted ≈ 58–61% | Artificial Analysis, independent |
-| DeepSWE v1.1 | 61.8 | predicted +1–3 | vendor |
-| NL2Repo | 51.7 | predicted +1–3 | vendor |
-| GPQA | 86.9 | predicted unchanged (out of domain) | vendor |
+| Copilot Fusion | 71.2% | GitHub Copilot · max | tbench.ai |
+| GPT-6.3 Astra | 68.2% | Codex · max | tbench.ai |
+| Claude Opus 5.5 | 65.8% | Claude Code · max | tbench.ai |
+| Claude Fable 5.2 | 65.8% | Claude Code · max | tbench.ai |
+| Gemini 4 Carbon | 64.5% | Antigravity CLI · high | tbench.ai |
+| Claude Sonnet 5.5 | 63.9% | Claude Code · max | tbench.ai |
+| DeepSeek V4.1 Flash 1214 | 57.0% | Claude Code · max | tbench.ai |
+| Claude Opus 5 | 53.3% | Claude Code · xhigh | tbench.ai |
+| Qwen4 Max | 45.2% | mini-swe-agent · xhigh | tbench.ai |
+| Claude Haiku 4.5 (Thinking) | 43.8% | Vals AI | Vals AI |
+| Claude Haiku 5.5 | 40.0% | Claude Code · max | tbench.ai |
+| Qwen3.8-Max-0902 | 27.0% | Claude Code · max | tbench.ai |
+| Claude Opus 4.8 | 23.6% | Claude Code · max | tbench.ai |
+| Qwen4-35B-A3B | 21.2% | Artificial Analysis · xhigh | Artificial Analysis |
+| **Rune 1 (cycle 1)** | **pending** | official harness: next cycle | — |
 
-For context on Terminal-Bench 4.1 (Claude Code harness — a different harness, treat as approximate): Claude Opus 5.5 65.8%, DeepSeek V4.1 Flash 1214 57.0%, Claude Opus 5 53.3%.
-
-On the training distribution's own held-out set, measured in-domain loss dropped from 0.37 to 0.0144 over cycle 1 — the clearest signal of what the model learned.
+Qwen3.8-27B has no Terminal-Bench 4.1 row on the official board; its published Terminal-Bench 2.1 score is 73.0% (Alibaba vendor run) on a different task set, so it is not a like-for-like line here.
 
 ## Usage
 
-The checkpoint is 4-bit quantized; `bitsandbytes` must be installed.
+The 4-bit checkpoint is quantized; `bitsandbytes` must be installed. For the 16-bit merge, load `quantilimited/rune-1-bf16` the same way — no `bitsandbytes` needed.
 
 ```python
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-model_id = "quantilimited/rune-1"
+model_id = "quantilimited/rune-1"  # or "quantilimited/rune-1-bf16" for 16-bit
 
 tokenizer = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(
@@ -99,14 +120,13 @@ A chat template is bundled with the model (`chat_template.jinja`).
 - **Supervision:** response-only labels; completion tokens only
 - **Schedule:** lr 1e-4, cosine decay, effective batch 32
 - **Cadence:** the trained fraction of the corpus grows every monthly cycle; each cycle resumes from the last checkpoint on fresh examples
-- **Release format:** 4-bit merged weights (a 16-bit merge will follow in a later cycle)
+- **Release format:** 4-bit merged weights (this repo) and a 16-bit (BF16) merge ([rune-1-bf16](https://huggingface.co/quantilimited/rune-1-bf16))
 
 ## Roadmap
 
 1. Grow trained coverage of the 400k corpus cycle by cycle; re-measure Terminal-Bench and FrontierCode on the official harnesses
 2. Publish holdout and GPQA measurements for base vs. trained
-3. 16-bit merge release
-4. Longer context and agentic tool-use tuning
+3. Longer context and agentic tool-use tuning
 
 ## License
 
