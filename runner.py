@@ -86,6 +86,12 @@ def _fetch_dataset(repo_id: str) -> None:
     volumes={str(WORK): volume},
     secrets=[hf_secret],
     timeout=60 * 60 * 6,  # hard cap of 6 hours per run
+    # Extra CPU headroom: the training subprocess saturates the default cores
+    # during engram-table gathers and checkpoint hashing, which starves the
+    # runner's heartbeat thread and trips Modal's heartbeat deadline
+    # (ServiceError: Deadline Exceeded killed two runs). The runner's
+    # heartbeat thread needs a core that is never contended.
+    cpu=8,
     # Qwen4-35B-A3B carries a ~90 GiB n-gram (engram) table that Unsloth
     # streams from host RAM/disk, so give the container plenty of it.
     memory=65536,
@@ -98,6 +104,9 @@ def _fetch_dataset(repo_id: str) -> None:
         # Never block on interactive logins or slow tokenizers.
         "WANDB_MODE": "offline",
         "TOKENIZERS_PARALLELISM": "false",
+        # Cap BLAS/thread pools so the child never saturates all cores.
+        "OMP_NUM_THREADS": "4",
+        "MKL_NUM_THREADS": "4",
     },
 )
 def run_script(
@@ -140,7 +149,7 @@ def run_script(
     # container.
     proc = subprocess.Popen(cmd, cwd=str(WORK), env=env)
     while proc.poll() is None:
-        time.sleep(300)
+        time.sleep(600)
         volume.commit()
     proc.wait()
     volume.commit()
