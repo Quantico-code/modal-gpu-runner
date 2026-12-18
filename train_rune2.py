@@ -27,7 +27,7 @@ OUTPUT_DIR = "/work/checkpoints/pass2"
 
 @app.function(
     image=image,
-    gpu="A100-80GB:8",
+    gpu="A100-80GB:4",
     volumes={WORK: volume},
     secrets=[hf_secret],
     cpu=16,
@@ -53,7 +53,7 @@ def train(
     t0 = time.time()
     cmd = [
         "torchrun",
-        "--nproc_per_node=8",
+        "--nproc_per_node=4",
         "--master_addr=127.0.0.1",
         "--master_port=29500",
         "/root/train_qlora.py",
