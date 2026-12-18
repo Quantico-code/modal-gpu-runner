@@ -745,6 +745,52 @@ def _load_transformers_model(args: argparse.Namespace):
     return model, tokenizer
 
 
+def _patch_model_parallel_outputs(model: Any) -> None:
+    """Make a device_map-sharded model's scalar outputs device-consistent.
+
+    TRL's fused forward adds the MoE router aux loss (produced by a router on
+    an early GPU) to the fused cross-entropy loss (produced on the last GPU),
+    which crashes with "Expected all tensors to be on the same device".  After
+    the base model's forward, move every small scalar output (loss, aux loss)
+    onto the device of the last hidden state so any downstream addition stays
+    on one device.
+    """
+    import torch
+
+    base = model
+    try:
+        base = model.get_base_model()
+    except Exception:  # noqa: BLE001
+        pass
+    orig_forward = base.forward
+
+    def _device_consistent_forward(*fwd_args, **fwd_kwargs):
+        out = orig_forward(*fwd_args, **fwd_kwargs)
+        try:
+            ref = None
+            if hasattr(out, "keys"):
+                for key in ("last_hidden_state", "hidden_states"):
+                    t = out.get(key) if hasattr(out, "get") else None
+                    if isinstance(t, torch.Tensor):
+                        ref = t if key == "last_hidden_state" else (t[-1] if len(t) else None)
+                        break
+            if ref is not None and isinstance(ref, torch.Tensor):
+                for key in list(out.keys()):
+                    t = out.get(key)
+                    if (
+                        isinstance(t, torch.Tensor)
+                        and t.numel() <= 8
+                        and t.device != ref.device
+                    ):
+                        out[key] = t.to(ref.device)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] output device normalization skipped: {exc}", flush=True)
+        return out
+
+    base.forward = _device_consistent_forward
+    print("[fix] normalized scalar model outputs to the last device (model parallel)", flush=True)
+
+
 def load_training_model(args: argparse.Namespace):
     backend = args.backend
     if backend == "auto":
@@ -1499,6 +1545,14 @@ def train_real(args: argparse.Namespace) -> int:
         print(f"[fix] dynamo adjustments skipped: {type(exc).__name__}: {exc}", flush=True)
 
     trainer_args = getattr(trainer, "args", sft_config)
+    if args.precision == "bf16":
+        try:
+            import torch as _torch
+
+            if _torch.cuda.device_count() > 1 and int(os.environ.get("WORLD_SIZE", "1") or 1) <= 1:
+                _patch_model_parallel_outputs(trainer.model)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] model-parallel output patch skipped: {exc}", flush=True)
     actual_packing = bool(getattr(trainer_args, "packing", False))
     actual_padding_free = bool(getattr(trainer_args, "padding_free", False)) or bool(
         getattr(trainer, "padding_free", False)
