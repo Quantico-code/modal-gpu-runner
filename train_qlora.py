@@ -1507,10 +1507,38 @@ def train_real(args: argparse.Namespace) -> int:
         train_dataset=train_dataset,
         callbacks=[callback],
     )
+    if args.precision == "bf16":
+        # Smoke #14/#15 proved the pure-bf16 forward is healthy (CE 0.015,
+        # top-1 99.6% on the same 2-GPU split) while TRL's fused LM-head loss
+        # returns garbage (loss 4.6e8, grad_norm nan, entropy nan) even with
+        # zero-init LoRA.  So compute the loss the plain way: a normal forward
+        # with labels, letting the model's own loss function handle the shift
+        # and masking, and drop seq_lengths (they only matter for packed rows,
+        # and the bf16 path trains unpacked single records).
+        class _PlainForwardSFT(SFTTrainer):
+            def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+                inputs = dict(inputs)
+                labels = inputs.pop("labels", None)
+                inputs.pop("seq_lengths", None)
+                inputs["use_cache"] = False
+                outputs = model(**inputs, labels=labels)
+                loss = outputs.loss
+                if (
+                    isinstance(loss, torch.Tensor)
+                    and loss.device.type == "cuda"
+                    and loss.device.index not in (None, 0)
+                ):
+                    loss = loss.to("cuda:0")
+                return (loss, outputs) if return_outputs else loss
+
+        trainer_cls: Any = _PlainForwardSFT
+        print("[fix] bf16: plain forward + model loss (TRL fused kernel produces garbage)", flush=True)
+    else:
+        trainer_cls = SFTTrainer
     try:
-        trainer = SFTTrainer(processing_class=tokenizer, **trainer_kwargs)
+        trainer = trainer_cls(processing_class=tokenizer, **trainer_kwargs)
     except TypeError:
-        trainer = SFTTrainer(tokenizer=tokenizer, **trainer_kwargs)
+        trainer = trainer_cls(tokenizer=tokenizer, **trainer_kwargs)
 
     # torch.compile + gradient-checkpointing recomputation can select a
     # different compiled graph when a new tensor shape appears mid-run
