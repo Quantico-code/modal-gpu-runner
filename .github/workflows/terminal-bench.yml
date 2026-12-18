@@ -18,7 +18,7 @@ permissions:
 jobs:
   tb:
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 120
     env:
       MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
       MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
@@ -79,7 +79,7 @@ jobs:
               -l "$LIMIT" -n 1 \
               -o jobs --job-name "$slug" --dry-run 2>&1 | tee "harbor-dry-$slug.log"
             echo "--- run"
-            timeout 25m harbor run \
+            timeout 55m harbor run \
               -d "$ref" \
               -a mini-swe-agent \
               -m rune-1 \
