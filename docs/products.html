@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Hunt launches — Quanti AI</title>
+<meta name="description" content="Every Quanti AI launch on Product Hunt: Chalk, Orbit, Overlap and Quanti Tools — plus Rune 1, launching December 20.">
+<meta name="theme-color" content="#050a26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quanti AI">
+<meta property="og:title" content="Product Hunt launches — Quanti AI">
+<meta property="og:description" content="Chalk, Orbit, Overlap, Quanti Tools and Rune 1 — every Quanti AI app on Product Hunt in one place.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Quantico-code/modal-gpu-runner/main/brand/logo.png">
+<meta property="og:url" content="https://quantico-code.github.io/quanti-ai/products.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Quanti AI home">
+    <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+    <span class="brand-name">Quanti AI</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main">
+    <a href="products.html" aria-current="page">Products <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="crystal.html">Crystal <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="models.html">Models <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="explication.html">Explication <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="pagevo.html">PageVo <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="about.html">About <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a class="nav-cta" href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="page-hero">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <div class="wrap">
+      <span class="eyebrow hero-rise" style="--i:0"><i></i>Product Hunt · @quantico_code</span>
+      <h1 class="hero-rise" style="--i:1">Everything we've launched,<br><span class="grad-text">in public.</span></h1>
+      <p class="lede hero-rise" style="--i:2">Four Quanti AI apps are live on Product Hunt, and Rune 1 lands on December 20. Every launch keeps its own page, its makers and its comments.</p>
+      <div class="btn-row hero-rise" style="--i:3">
+        <a class="btn btn-primary" href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Follow on Product Hunt
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+        <a class="btn" href="#launches">See the launches</a>
+      </div>
+      <div class="chips hero-rise" style="--i:4">
+        <span class="chip hot">Rune 1 · Dec 20</span>
+        <span class="chip">4 live</span>
+        <span class="chip">Quanti AI</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="rune-1-launch">
+    <div class="wrap">
+      <div class="panel featured-card reveal">
+        <div class="split">
+          <div>
+            <span class="eyebrow"><i></i>Launching December 20 · Product Hunt</span>
+            <h2 style="margin:12px 0 14px">Rune 1</h2>
+            <p>Quanti AI's first release: a 21B open-weights coding model (3.2B active) post-trained on 400,000 deep-coding examples. It runs in 4-bit on a 24 GB GPU — cheap, inspectable and improving every week.</p>
+            <div class="btn-row" style="margin-top:20px">
+              <a class="btn btn-primary" href="models.html#rune-1">Open the model card
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn" href="https://huggingface.co/quantilimited/rune-1" target="_blank" rel="noopener">Hugging Face repo</a>
+            </div>
+          </div>
+          <div>
+            <div class="countdown" data-deadline="2026-12-20T08:00:00Z" data-live="Rune 1 is live on Product Hunt">
+              <span>Launches on Product Hunt in</span>
+              <span class="cd-time"><b data-cd="d">–</b><i>d</i> <b data-cd="h">–</b><i>h</i> <b data-cd="m">–</b><i>m</i> <b data-cd="s">–</b><i>s</i></span>
+            </div>
+            <dl class="spec" style="margin-top:18px">
+              <div><dt>Model</dt><dd>21B total · 3.2B active</dd></div>
+              <div><dt>Training</dt><dd>400k deep-coding examples</dd></div>
+              <div><dt>Weights</dt><dd>4-bit, 64 GB across two shards</dd></div>
+              <div><dt>Runs on</dt><dd>One 24 GB GPU</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="launches">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Live on Product Hunt</span>
+        <h2>Four launches, all still up.</h2>
+        <p>Chalk, Orbit, Overlap and Quanti Tools each have a page on Product Hunt — upvote, comment and try them yourself.</p>
+      </div>
+      <div class="grid">
+
+        <article class="card reveal" style="--d:.02s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20z"/><path d="M13.5 7.5l3 3"/></svg></span>
+          <h3>Chalk</h3>
+          <p>Turn notes and PDFs into flashcards that mark your answers. Type what you remember and Chalk shows what you got right, what was missing and a simpler way to explain it. Weak topics come back sooner. No account, no server, no tracking — run a local model with Ollama or LM Studio, or bring your own key.</p>
+          <div class="meta"><span class="chip">Study</span><span class="chip">Offline</span><span class="chip">Free</span></div>
+          <div class="card-links">
+            <a class="btn btn-sm btn-primary" href="https://www.producthunt.com/products/chalk-ef0b7d1a-7951-4e01-b553-12b2efce18c5" target="_blank" rel="noopener">Upvote on Product Hunt</a>
+            <a class="btn btn-sm" href="https://quantico-code.github.io/chalk/" target="_blank" rel="noopener">Live demo</a>
+          </div>
+        </article>
+
+        <article class="card reveal" style="--d:.06s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2.5"/><path d="M7 9l3 2-3 2M12.5 13H17M8 21h8"/></svg></span>
+          <h3>Orbit</h3>
+          <p>Your Linux GPU machines in one local tab. Orbit puts SSH, RunPod and demo Linux machines in one macOS window: desktop, terminal, files, scripts, secrets, data and Kaggle runs. Loopback only, with no public tunnels.</p>
+          <div class="meta"><span class="chip">macOS</span><span class="chip">Local</span><span class="chip">GPU</span></div>
+          <div class="card-links">
+            <a class="btn btn-sm btn-primary" href="https://www.producthunt.com/products/orbit-418" target="_blank" rel="noopener">Upvote on Product Hunt</a>
+            <a class="btn btn-sm" href="https://github.com/Quantico-code/orbit" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </article>
+
+        <article class="card reveal" style="--d:.1s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+          <h3>Overlap</h3>
+          <p>Find the hour that works for everyone. Drag one window across a 24-hour strip and watch everyone's working hours, local clock and availability update. Ask for replies, save teams, copy a summary and add the meeting to your calendar. No account, no server — everything runs in your browser.</p>
+          <div class="meta"><span class="chip">Time zones</span><span class="chip">Meetings</span><span class="chip">Free</span></div>
+          <div class="card-links">
+            <a class="btn btn-sm btn-primary" href="https://www.producthunt.com/products/overlap-7" target="_blank" rel="noopener">Upvote on Product Hunt</a>
+            <a class="btn btn-sm" href="https://github.com/Quantico-code/overlap" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </article>
+
+        <article class="card reveal" style="--d:.14s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg></span>
+          <h3>Quanti Tools</h3>
+          <p>Thirty small tools that run on your Mac. One-file Python programs for school, AI agents, Blender and writing: classboard, focusdesk, handin, markmath, agentbus, blenderfarm, subforge and more. Each repo builds a Mac app with one command.</p>
+          <div class="meta"><span class="chip">Mac</span><span class="chip">30 tools</span><span class="chip">No account</span></div>
+          <div class="card-links">
+            <a class="btn btn-sm btn-primary" href="https://www.producthunt.com/products/quanti-tools" target="_blank" rel="noopener">Upvote on Product Hunt</a>
+            <a class="btn btn-sm" href="https://quantico-code.github.io/quanti-tools/" target="_blank" rel="noopener">Landing page</a>
+            <a class="btn btn-sm" href="https://github.com/Quantico-code/quanti-tools" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="timeline">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Launch timeline</span>
+        <h2>Newest first.</h2>
+      </div>
+      <ol class="timeline reveal">
+        <li>
+          <span class="when">Dec 20, 2026</span>
+          <b>Rune 1 — upcoming</b>
+          <span class="body">A 21B open-weights coding model (3.2B active), 4-bit on a 24 GB GPU.</span>
+        </li>
+        <li>
+          <span class="when">December 2026</span>
+          <b>Quanti Tools — live</b>
+          <span class="body">Thirty small tools that run on your Mac, with no account.</span>
+        </li>
+        <li>
+          <span class="when">December 2026</span>
+          <b>Overlap — live</b>
+          <span class="body">Find the hour that works for everyone — a one-screen time-zone planner.</span>
+        </li>
+        <li>
+          <span class="when">December 2026</span>
+          <b>Orbit — live</b>
+          <span class="body">Your Linux GPU machines in one local tab on macOS.</span>
+        </li>
+        <li>
+          <span class="when">December 2026</span>
+          <b>Chalk — live</b>
+          <span class="body">Turn notes and PDFs into flashcards that mark your answers.</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="panel reveal">
+        <div class="split">
+          <div>
+            <span class="eyebrow"><i></i>Maker</span>
+            <h2 style="margin:12px 0 12px">Lucas Owen</h2>
+            <p>Every product on this page is made by Lucas Owen, founder of Quanti AI. The launches live on Product Hunt under @quantico_code — follow along there for the next one.</p>
+            <div class="btn-row" style="margin-top:18px">
+              <a class="btn btn-primary" href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">@quantico_code on Product Hunt</a>
+              <a class="btn" href="about.html">About the founder</a>
+            </div>
+          </div>
+          <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            <div class="stat"><b>4</b><span>apps live on Product Hunt</span></div>
+            <div class="stat"><b>1</b><span>launch on the way: Rune 1</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Quanti AI home">
+          <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="brand-name">Quanti AI</span>
+        </a>
+        <p>Small, open AI and the tools that put it to work — built by Lucas Owen.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="products.html">Product Hunt</a></li>
+            <li><a href="crystal.html">Crystal</a></li>
+            <li><a href="models.html">Models</a></li>
+            <li><a href="explication.html">Explication</a></li>
+            <li><a href="pagevo.html">PageVo</a></li>
+            <li><a href="about.html">Lucas Owen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Elsewhere</h3>
+          <ul>
+            <li><a href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a></li>
+            <li><a href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a></li>
+            <li><a href="https://quantico-code.github.io/quanti-tools/" target="_blank" rel="noopener">Quanti Tools</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Quanti AI. Built by Lucas Owen.</span>
+      <span>Rune 1 launches December 20 on Product Hunt.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

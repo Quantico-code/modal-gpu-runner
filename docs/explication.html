@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explication — GCSE English Literature · Quanti AI</title>
+<meta name="description" content="Explication is a free GCSE English Literature coach: mark a paragraph out of ten against the GCSE criteria, in your browser, with no account.">
+<meta name="theme-color" content="#050a26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quanti AI">
+<meta property="og:title" content="Explication — GCSE English Literature · Quanti AI">
+<meta property="og:description" content="A quiet place to practise the paragraph, then see exactly what to improve. Free for everyone, no account.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Quantico-code/modal-gpu-runner/main/brand/logo.png">
+<meta property="og:url" content="https://quantico-code.github.io/quanti-ai/explication.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Quanti AI home">
+    <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+    <span class="brand-name">Quanti AI</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main">
+    <a href="products.html">Products <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="crystal.html">Crystal <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="models.html">Models <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="explication.html" aria-current="page">Explication <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="pagevo.html">PageVo <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="about.html">About <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a class="nav-cta" href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="page-hero">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <div class="wrap">
+      <span class="eyebrow hero-rise" style="--i:0"><i></i>Explication · GCSE English Literature · explication.uk</span>
+      <h1 class="hero-rise" style="--i:1">A quiet place to<br><span class="grad-text">practise the paragraph.</span></h1>
+      <p class="lede hero-rise" style="--i:2">Paste a paragraph, add the extract if you have one, and get a mark out of ten against the GCSE criteria — with the single next change that matters.</p>
+      <div class="btn-row hero-rise" style="--i:3">
+        <a class="btn btn-primary" href="https://explication.uk" target="_blank" rel="noopener">Open explication.uk
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+        </a>
+        <a class="btn" href="https://huggingface.co/spaces/quantilimited/explication" target="_blank" rel="noopener">Try the Hugging Face Space</a>
+      </div>
+      <div class="chips hero-rise" style="--i:4">
+        <span class="chip hot">Free for everyone</span>
+        <span class="chip">No account</span>
+        <span class="chip">No paywall</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="stats reveal">
+        <div class="stat"><b><span class="count" data-to="10">10</span></b><span>marks per paragraph</span></div>
+        <div class="stat"><b><span class="count" data-to="4">4</span></b><span>ways to practise</span></div>
+        <div class="stat"><b><span class="count" data-to="40">40</span></b><span>credits to start</span></div>
+        <div class="stat"><b><span class="count" data-to="0">0</span></b><span>accounts needed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>How it marks</span>
+        <h2>Your writing, <span class="grad-text">marked offline.</span></h2>
+        <p>Every mark is computed in your browser from your words, quotations and technique — no upload, no account, no analytics. Connect a model when you want chat feedback and model answers.</p>
+      </div>
+      <div class="grid">
+
+        <article class="card reveal" style="--d:.02s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+          <h3>Marked in this browser</h3>
+          <p>Every mark is computed on your device from your words, quotations and technique. No upload, no account, no analytics — your writing and API key stay on this device.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.06s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.4L19 10l-5.1 1.6L12 17l-1.9-5.4L5 10l5.1-1.6L12 3z"/></svg></span>
+          <h3>One change that matters</h3>
+          <p>Not a page of notes: the single next change that moves the mark, written in plain English.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.1s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5z"/></svg></span>
+          <h3>Talk it through</h3>
+          <p>Ask why a mark is what it is and get the reason in plain English, then try the change and mark it again.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.14s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
+          <h3>Connect a model</h3>
+          <p>Rule-based marking works on its own. Connect a Paragraph model for chat feedback and model answers — the models are free to download.</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="practise">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Other ways to practise</span>
+        <h2>Four ways in.</h2>
+        <p>Every mode uses the same marking engine — pick the one that fits the hour you have.</p>
+      </div>
+      <div class="grid">
+
+        <article class="card reveal" style="--d:.02s">
+          <span class="card-num">01 · ESSAY</span>
+          <h3>Essay</h3>
+          <p>Five parts, thirty marks, one argument. Build the whole answer a paragraph at a time.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.06s">
+          <span class="card-num">02 · UNSEEN POETRY</span>
+          <h3>Unseen poetry</h3>
+          <p>Paste the poem, write your answer and check every quotation against the text.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.1s">
+          <span class="card-num">03 · IMPROVE</span>
+          <h3>Improve</h3>
+          <p>One sentence at a time: mark it, make the single change, and see the difference.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.14s">
+          <span class="card-num">04 · MOCK EXAM</span>
+          <h3>Mock exam</h3>
+          <p>Sit a timed paper, then mark it — and see where the marks actually came from.</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="panel reveal">
+        <div class="split">
+          <div>
+            <span class="eyebrow"><i></i>Credits, streaks and levels</span>
+            <h2 style="margin:12px 0 12px">Keep the habit.</h2>
+            <p>Start with 40 credits, earned by marking and referrals. Your streak counts consecutive marked days, and your level and average follow the last pieces you marked.</p>
+            <div class="btn-row" style="margin-top:18px">
+              <a class="btn btn-primary" href="https://explication.uk" target="_blank" rel="noopener">Start marking</a>
+              <a class="btn" href="models.html#paragraph">Paragraph models</a>
+            </div>
+          </div>
+          <div>
+            <ul class="ticks">
+              <li>40 credits to start — earned by marking and referrals</li>
+              <li>A streak for consecutive marked days</li>
+              <li>Level and average across your recent marks</li>
+              <li>No plans, no paywall, no account</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="panel reveal">
+        <div class="split">
+          <div>
+            <span class="eyebrow"><i></i>Free downloads</span>
+            <h2 style="margin:12px 0 12px">Every Paragraph model is free.</h2>
+            <p>Download any Paragraph model and run it yourself — the writing and API key stay on your device. Explication is a free project by Lucas Owen, built with FreeBuff.</p>
+            <div class="btn-row" style="margin-top:18px">
+              <a class="btn btn-primary" href="https://explication.uk/#/pricing" target="_blank" rel="noopener">Free downloads</a>
+              <a class="btn" href="https://freebuff.com/get-started?utm_source=explication&amp;utm_medium=free_project" target="_blank" rel="noopener">Try FreeBuff — 40 credits</a>
+            </div>
+          </div>
+          <div>
+            <ul class="ticks">
+              <li>Rules mark on their own, with no model needed</li>
+              <li>Connect a model for chat and model answers</li>
+              <li>Your writing and API key never leave your device</li>
+              <li>Also running as a Hugging Face Space</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Quanti AI home">
+          <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="brand-name">Quanti AI</span>
+        </a>
+        <p>Small, open AI and the tools that put it to work — built by Lucas Owen.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="products.html">Product Hunt</a></li>
+            <li><a href="crystal.html">Crystal</a></li>
+            <li><a href="models.html">Models</a></li>
+            <li><a href="explication.html">Explication</a></li>
+            <li><a href="pagevo.html">PageVo</a></li>
+            <li><a href="about.html">Lucas Owen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Elsewhere</h3>
+          <ul>
+            <li><a href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a></li>
+            <li><a href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a></li>
+            <li><a href="https://quantico-code.github.io/quanti-tools/" target="_blank" rel="noopener">Quanti Tools</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Quanti AI. Built by Lucas Owen.</span>
+      <span>Rune 1 launches December 20 on Product Hunt.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+/* =========================================================
+   Quanti AI — site.js
+   Shared behaviour for every page: nav, reveals, count-ups,
+   the Rune 1 countdown and the constellation background.
+   ========================================================= */
+
+(() => {
+  'use strict';
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- scroll progress + header state ---------- */
+
+  const progress = $('#progress');
+  const header = $('.site-header');
+  let ticking = false;
+
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, doc.scrollTop / max)) : 0;
+      if (progress) progress.style.transform = `scaleX(${ratio})`;
+      if (header) header.classList.toggle('scrolled', doc.scrollTop > 14);
+      ticking = false;
+    });
+  };
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- mobile nav ---------- */
+
+  const navToggle = $('#navToggle');
+  const siteNav = $('#siteNav');
+
+  if (navToggle && siteNav) {
+    const setNav = (open) => {
+      navToggle.setAttribute('aria-expanded', String(open));
+      navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      siteNav.classList.toggle('open', open);
+      document.body.classList.toggle('nav-open', open);
+    };
+
+    navToggle.addEventListener('click', () => {
+      setNav(navToggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    siteNav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setNav(false);
+    });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setNav(false);
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 980) setNav(false);
+    });
+  }
+
+  /* ---------- reveal on scroll ---------- */
+
+  const reveals = $$('.reveal');
+  const canObserve = 'IntersectionObserver' in window;
+
+  if (reduce || !canObserve) {
+    reveals.forEach((el) => el.classList.add('in'));
+  } else {
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -7% 0px', threshold: 0.08 }
+    );
+    reveals.forEach((el) => revealObserver.observe(el));
+  }
+
+  /* ---------- count up ---------- */
+
+  const counters = $$('.count');
+
+  if (counters.length && canObserve) {
+    const run = (el) => {
+      const to = Number(el.dataset.to || 0);
+      const prefix = el.dataset.prefix || '';
+      const suffix = el.dataset.suffix || '';
+      const decimals = Number(el.dataset.decimals || 0);
+
+      const format = (value) => {
+        const fixed = value.toFixed(decimals);
+        const parts = fixed.split('.');
+        const grouped = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return prefix + grouped + (parts[1] ? '.' + parts[1] : '') + suffix;
+      };
+
+      if (reduce) {
+        el.textContent = format(to);
+        return;
+      }
+
+      const started = performance.now();
+      const duration = 1500;
+
+      const step = (now) => {
+        const t = Math.min(1, (now - started) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = format(to * eased);
+        if (t < 1) requestAnimationFrame(step);
+      };
+
+      requestAnimationFrame(step);
+    };
+
+    const countObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            run(entry.target);
+            countObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.4 }
+    );
+
+    counters.forEach((el) => countObserver.observe(el));
+  }
+
+  /* ---------- rotating words ---------- */
+
+  const rotator = $('#rotator');
+
+  if (rotator && !reduce) {
+    const words = (rotator.dataset.words || '')
+      .split('|')
+      .map((word) => word.trim())
+      .filter(Boolean);
+
+    if (words.length > 1) {
+      let index = 0;
+      window.setInterval(() => {
+        index = (index + 1) % words.length;
+        rotator.classList.add('swap');
+        window.setTimeout(() => {
+          rotator.textContent = words[index];
+          rotator.classList.remove('swap');
+        }, 240);
+      }, 2800);
+    }
+  }
+
+  /* ---------- card spotlight ---------- */
+
+  $$('.card').forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--px', `${event.clientX - rect.left}px`);
+      card.style.setProperty('--py', `${event.clientY - rect.top}px`);
+    });
+  });
+
+  /* ---------- countdown ---------- */
+
+  $$('[data-deadline]').forEach((el) => {
+    const target = Date.parse(el.dataset.deadline);
+    if (Number.isNaN(target)) return;
+
+    const liveText = el.dataset.live || 'Live now';
+    const fields = {
+      d: $('[data-cd="d"]', el),
+      h: $('[data-cd="h"]', el),
+      m: $('[data-cd="m"]', el),
+      s: $('[data-cd="s"]', el),
+    };
+    const pad = (n) => String(n).padStart(2, '0');
+    let timer = 0;
+
+    const tick = () => {
+      const left = target - Date.now();
+
+      if (left <= 0) {
+        el.classList.add('live');
+        el.innerHTML = `<span class="cd-live"><i></i>${liveText}</span>`;
+        window.clearInterval(timer);
+        return;
+      }
+
+      const days = Math.floor(left / 86400000);
+      const hours = Math.floor(left / 3600000) % 24;
+      const mins = Math.floor(left / 60000) % 60;
+      const secs = Math.floor(left / 1000) % 60;
+
+      if (fields.d) fields.d.textContent = String(days);
+      if (fields.h) fields.h.textContent = pad(hours);
+      if (fields.m) fields.m.textContent = pad(mins);
+      if (fields.s) fields.s.textContent = pad(secs);
+    };
+
+    tick();
+    timer = window.setInterval(tick, 1000);
+  });
+
+  /* ---------- constellation background ---------- */
+
+  const canvas = $('#bg');
+
+  if (canvas && !reduce) {
+    const ctx = canvas.getContext('2d');
+
+    if (ctx) {
+      const palette = ['31,232,198', '37,194,244', '47,111,246'];
+      let width = 0;
+      let height = 0;
+      let particles = [];
+      let raf = 0;
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const count = Math.min(68, Math.max(18, Math.floor((width * height) / 17000)));
+
+        particles = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.32,
+          vy: (Math.random() - 0.5) * 0.32,
+          r: Math.random() * 1.5 + 0.6,
+          c: palette[Math.floor(Math.random() * palette.length)],
+          phase: Math.random() * Math.PI * 2,
+        }));
+      };
+
+      const frame = (time) => {
+        const linkAt = Math.min(150, Math.max(92, Math.min(width, height) * 0.24));
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i += 1) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < -24) p.x = width + 24;
+          if (p.x > width + 24) p.x = -24;
+          if (p.y < -24) p.y = height + 24;
+          if (p.y > height + 24) p.y = -24;
+
+          const alpha = 0.3 + Math.sin(time / 1000 + p.phase) * 0.18;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${p.c},${alpha})`;
+          ctx.fill();
+
+          for (let j = i + 1; j < particles.length; j += 1) {
+            const q = particles[j];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < linkAt) {
+              const a = (1 - dist / linkAt) * 0.15;
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(${p.c},${a})`;
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            }
+          }
+        }
+
+        raf = requestAnimationFrame(frame);
+      };
+
+      const start = () => {
+        if (!raf) raf = requestAnimationFrame(frame);
+      };
+
+      const stop = () => {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      };
+
+      resize();
+      start();
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stop();
+        else start();
+      });
+    }
+  }
+})();
