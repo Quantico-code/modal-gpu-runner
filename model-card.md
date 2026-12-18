@@ -1,6 +1,7 @@
 ---
 license: apache-2.0
 library_name: transformers
+pipeline_tag: text-generation
 language:
   - en
 tags:
@@ -11,12 +12,11 @@ tags:
   - 4-bit
   - quantized
   - rune
-  - bf16
 ---
 
 # Rune 1
 
-**Rune 1** is Quanti AI's most powerful release ever: a fast, smart open-weights coding model — 35B total parameters with 3.2B active per token (sparse mixture-of-experts). It ships in two builds: the 4-bit (NF4) merged checkpoint in this repository, and a full-quality 16-bit (BF16) merge in [quantilimited/rune-1-bf16](https://huggingface.co/quantilimited/rune-1-bf16). Both run on a single consumer GPU.
+**Rune 1** is Quanti AI's most powerful release ever: a fast, smart open-weights coding model — 35B total parameters with 3.2B active per token (sparse mixture-of-experts). It ships in two builds: the 4-bit (NF4) merged checkpoint in this repository, 64.1 GB across two shards, built for a 24 GB GPU; and a full-quality 16-bit (BF16) merge in [quantilimited/rune-1-bf16](https://huggingface.co/quantilimited/rune-1-bf16), 114 GB across 33 shards, for an 80 GB GPU with CPU offload.
 
 It was trained on a large private deep-coding corpus: 400,000 examples of real-world software work — whole-repo reads, cross-file edits, test-driven fixes and build repair — with response-only supervision over long 24k-token packed rows.
 
@@ -30,8 +30,8 @@ It was trained on a large private deep-coding corpus: 400,000 examples of real-w
 
 | Build | Repository | Size | Notes |
 |---|---|---|---|
-| 4-bit (NF4) merged | this repo — `quantilimited/rune-1` | 64.1 GB | loads on a 24 GB GPU (~22 GB in memory) |
-| 16-bit (BF16) merge | [`quantilimited/rune-1-bf16`](https://huggingface.co/quantilimited/rune-1-bf16) | 114 GB, 33 shards | full quality, no quantization loss; an 80 GB GPU, or CPU offload |
+| 4-bit (NF4) merged | this repo — `quantilimited/rune-1` | 64.1 GB, 2 shards | ~22 GB of GPU memory on a 24 GB card; the n-gram table stays 16-bit in host RAM |
+| 16-bit (BF16) merge | [`quantilimited/rune-1-bf16`](https://huggingface.co/quantilimited/rune-1-bf16) | 114 GB, 33 shards | full quality, no quantization loss; an 80 GB GPU with CPU offload, or two 80 GB GPUs |
 
 Prefer the 16-bit merge when memory allows — it preserves quality. Pick the 4-bit build when you need it to fit on a 24 GB GPU.
 
@@ -42,8 +42,8 @@ Prefer the 16-bit merge when memory allows — it preserves quality. Pick the 4-
 | Total parameters | 35B | 200B+ |
 | Active parameters / token | 3.2B | all of them |
 | Release format | 4-bit (NF4) and 16-bit (BF16) | 16-bit |
-| Disk footprint | ~64 GB (4-bit) · 114 GB (16-bit) | 400 GB+ |
-| Runs on | one consumer GPU | data-centre hardware only |
+| Disk footprint | 64.1 GB (4-bit, 2 shards) · 114 GB (16-bit, 33 shards) | 400 GB+ |
+| Runs on | a 24 GB GPU (4-bit) · an 80 GB GPU with offload (16-bit) | data-centre hardware only |
 
 Because only 3.2B parameters are active per token, inference is fast despite the size — and the 4-bit release means it fits where a dense model of similar quality would not.
 
@@ -77,7 +77,7 @@ Qwen3.8-27B has no Terminal-Bench 4.1 row on the official board; its published T
 
 ## Usage
 
-The 4-bit checkpoint is quantized; `bitsandbytes` must be installed. For the 16-bit merge, load `quantilimited/rune-1-bf16` the same way — no `bitsandbytes` needed.
+The 4-bit checkpoint is quantized; `bitsandbytes` must be installed. For the 16-bit merge, load `quantilimited/rune-1-bf16` the same way — no `bitsandbytes` needed. In both builds the n-gram table stays 16-bit, so leave ~41 GB of host RAM for it; the 16-bit merge also needs its 114 GB of weights on an 80 GB GPU with CPU offload (or across two cards).
 
 ```python
 import torch
