@@ -745,52 +745,6 @@ def _load_transformers_model(args: argparse.Namespace):
     return model, tokenizer
 
 
-def _patch_model_parallel_outputs(model: Any) -> None:
-    """Make a device_map-sharded model's scalar outputs device-consistent.
-
-    TRL's fused forward adds the MoE router aux loss (produced by a router on
-    an early GPU) to the fused cross-entropy loss (produced on the last GPU),
-    which crashes with "Expected all tensors to be on the same device".  After
-    the base model's forward, move every small scalar output (loss, aux loss)
-    onto the device of the last hidden state so any downstream addition stays
-    on one device.
-    """
-    import torch
-
-    base = model
-    try:
-        base = model.get_base_model()
-    except Exception:  # noqa: BLE001
-        pass
-    orig_forward = base.forward
-
-    def _device_consistent_forward(*fwd_args, **fwd_kwargs):
-        out = orig_forward(*fwd_args, **fwd_kwargs)
-        try:
-            ref = None
-            if hasattr(out, "keys"):
-                for key in ("last_hidden_state", "hidden_states"):
-                    t = out.get(key) if hasattr(out, "get") else None
-                    if isinstance(t, torch.Tensor):
-                        ref = t if key == "last_hidden_state" else (t[-1] if len(t) else None)
-                        break
-            if ref is not None and isinstance(ref, torch.Tensor):
-                for key in list(out.keys()):
-                    t = out.get(key)
-                    if (
-                        isinstance(t, torch.Tensor)
-                        and t.numel() <= 8
-                        and t.device != ref.device
-                    ):
-                        out[key] = t.to(ref.device)
-        except Exception as exc:  # noqa: BLE001
-            print(f"[warn] output device normalization skipped: {exc}", flush=True)
-        return out
-
-    base.forward = _device_consistent_forward
-    print("[fix] normalized scalar model outputs to the last device (model parallel)", flush=True)
-
-
 def load_training_model(args: argparse.Namespace):
     backend = args.backend
     if backend == "auto":
@@ -884,6 +838,14 @@ def _make_sft_config(
     )
     if backend == "transformers":
         kwargs["gradient_checkpointing_kwargs"] = {"use_reentrant": False}
+    if args.precision == "bf16":
+        # TRL's fused LM head computes the loss on the lm_head's device and the
+        # MoE router aux loss on the router's device; with the base sharded
+        # across GPUs by device_map, adding them crashes with "Expected all
+        # tensors to be on the same device".  router_aux_loss_coef=0 makes TRL
+        # disable the aux loss entirely (output_router_logits=False), so the
+        # fused loss is the only term and stays on one device.
+        kwargs["router_aux_loss_coef"] = 0.0
     # Older TRL uses max_seq_length instead of max_length; newer TRL/transformers
     # versions drop or rename other TrainingArguments knobs (warmup_ratio was
     # rejected outright by trl 1.15).  Rename/drop whatever it rejects, one
@@ -1545,14 +1507,6 @@ def train_real(args: argparse.Namespace) -> int:
         print(f"[fix] dynamo adjustments skipped: {type(exc).__name__}: {exc}", flush=True)
 
     trainer_args = getattr(trainer, "args", sft_config)
-    if args.precision == "bf16":
-        try:
-            import torch as _torch
-
-            if _torch.cuda.device_count() > 1 and int(os.environ.get("WORLD_SIZE", "1") or 1) <= 1:
-                _patch_model_parallel_outputs(trainer.model)
-        except Exception as exc:  # noqa: BLE001
-            print(f"[warn] model-parallel output patch skipped: {exc}", flush=True)
     actual_packing = bool(getattr(trainer_args, "packing", False))
     actual_padding_free = bool(getattr(trainer_args, "padding_free", False)) or bool(
         getattr(trainer, "padding_free", False)
