@@ -65,9 +65,10 @@ def train(
     timeout_seconds: int = 2400,
     save_seconds: int = 600,
     smoke: bool = False,
-    smoke_steps: int = 2,
+    smoke_steps: int = 4,
     epochs: int = 1,
     warmup_ratio: float = 0.001,
+    lr: float = 2e-5,
 ) -> str:
     t0 = time.time()
     # Single process (no torchrun): the bf16 base is sharded across both GPUs
@@ -82,6 +83,11 @@ def train(
         # Unpacked rows are single records; with sdpa (no flash-attn in this
         # image) keep the sequence length at 8192 so attention stays cheap.
         "--max-seq-len", "8192",
+        # Smoke #12 diverged (loss 2.5e8, entropy nan) at the cycle-1 lr of
+        # 1e-4: bf16 adapters are far coarser than the fp32 ones the 4-bit
+        # run used, so start 5x gentler and watch every step.
+        "--lr", str(lr),
+        "--logging-steps", "1",
         "--timeout-seconds", str(timeout_seconds),
         "--save-seconds", str(save_seconds),
         "--epochs", str(epochs),
@@ -114,6 +120,7 @@ def main(
     timeout_seconds: int = 2400,
     save_seconds: int = 600,
     smoke: bool = False,
-    smoke_steps: int = 2,
+    smoke_steps: int = 4,
+    lr: float = 2e-5,
 ):
-    print(train.remote(timeout_seconds, save_seconds, smoke, smoke_steps))
+    print(train.remote(timeout_seconds, save_seconds, smoke, smoke_steps, lr))
