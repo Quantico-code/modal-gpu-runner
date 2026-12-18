@@ -16,8 +16,11 @@ import modal
 
 from runner import hf_secret, image as base_image, volume
 
-# train_qlora.py is not mounted into the container automatically.
-image = base_image.add_local_file("train_qlora.py", "/root/train_qlora.py")
+# train_qlora.py is not mounted into the container automatically; runner.py
+# sits next to this module locally but is imported inside the container too.
+image = base_image.add_local_file("runner.py", "/root/runner.py").add_local_file(
+    "train_qlora.py", "/root/train_qlora.py"
+)
 
 app = modal.App("train-rune2")
 
