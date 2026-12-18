@@ -1,0 +1,59 @@
+name: Train Rune 2 (8 x A100) and publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      timeout-seconds:
+        description: "Training time budget: the trainer stops itself after this many seconds"
+        required: false
+        default: "2280"
+      smoke:
+        description: "Run the 20-step DDP smoke instead of the full training (true/false)"
+        required: false
+        default: "false"
+      repo-id:
+        description: "New Hugging Face repo to publish Rune 2 to"
+        required: false
+        default: "quantilimited/rune-2"
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 260
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Modal CLI
+        run: pip install modal
+
+      - name: Train Rune 2 on 8 x A100-80GB (DDP)
+        run: |
+          set -o pipefail
+          ARGS="--timeout-seconds ${{ inputs.timeout-seconds }}"
+          if [ "${{ inputs.smoke }}" = "true" ]; then ARGS="$ARGS --smoke"; fi
+          PYTHONUNBUFFERED=1 modal run train_rune2.py $ARGS 2>&1 | tee train_rune2.log
+
+      - name: Merge the adapter on the CPU and push to Hugging Face
+        if: always() && inputs.smoke != 'true'
+        run: |
+          set -o pipefail
+          PYTHONUNBUFFERED=1 modal run merge_rune2_cpu.py --repo-id "${{ inputs.repo-id }}" 2>&1 | tee merge_rune2.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rune2-train
+          path: |
+            train_rune2.log
+            merge_rune2.log

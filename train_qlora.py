@@ -325,6 +325,8 @@ def pack_generator(
     loop: bool = False,
     pack: bool = True,
     offset_records: int = 0,
+    rank: int = 0,
+    world: int = 1,
 ) -> Iterator[Dict[str, Any]]:
     """Stream records, tokenize, mask prompts, and yield training rows.
 
@@ -335,7 +337,14 @@ def pack_generator(
 
     With offset_records set, the first N non-holdout records are skipped so a
     resumed run can train on fresh examples (records offset+1 .. offset+limit).
+    With world > 1, rows are sharded by rank (row_index % world == rank) for
+    multi-GPU data-parallel runs.
     """
+    row_index = 0
+
+    def _mine() -> bool:
+        return world <= 1 or row_index % world == rank
+
     while True:
         buf_ids: List[int] = []
         buf_labels: List[int] = []
@@ -352,20 +361,28 @@ def pack_generator(
                 ids, labels = encoded
                 if pack:
                     if buf_ids and len(buf_ids) + len(ids) > max_seq_len:
-                        yield {"input_ids": buf_ids, "labels": buf_labels, "seq_lengths": seq_lengths}
+                        if _mine():
+                            yield {"input_ids": buf_ids, "labels": buf_labels, "seq_lengths": seq_lengths}
+                        row_index += 1
                         buf_ids, buf_labels, seq_lengths = [], [], []
                     buf_ids.extend(ids)
                     buf_labels.extend(labels)
                     seq_lengths.append(len(ids))
                     if len(buf_ids) >= max_seq_len:
-                        yield {"input_ids": buf_ids, "labels": buf_labels, "seq_lengths": seq_lengths}
+                        if _mine():
+                            yield {"input_ids": buf_ids, "labels": buf_labels, "seq_lengths": seq_lengths}
+                        row_index += 1
                         buf_ids, buf_labels, seq_lengths = [], [], []
                 else:
-                    yield {"input_ids": ids, "labels": labels, "seq_lengths": [len(ids)]}
+                    if _mine():
+                        yield {"input_ids": ids, "labels": labels, "seq_lengths": [len(ids)]}
+                    row_index += 1
             if limit_records is not None and seen >= offset_records + limit_records:
                 break
         if pack and buf_ids:
-            yield {"input_ids": buf_ids, "labels": buf_labels, "seq_lengths": seq_lengths}
+            if _mine():
+                yield {"input_ids": buf_ids, "labels": buf_labels, "seq_lengths": seq_lengths}
+            row_index += 1
         if not loop:
             break
 
@@ -722,7 +739,10 @@ def _make_sft_config(
 ):
     from trl import SFTConfig
 
-    grad_accum = args.effective_batch // args.micro_batch
+    # In DDP, gradient accumulation is per process: keep the global effective
+    # batch at args.effective_batch across all ranks.
+    world = max(1, int(os.environ.get("WORLD_SIZE", "1") or 1))
+    grad_accum = max(1, args.effective_batch // (args.micro_batch * world))
     kwargs: Dict[str, Any] = dict(
         output_dir=args.output_dir,
         max_length=args.max_seq_len,
@@ -1336,6 +1356,11 @@ def train_real(args: argparse.Namespace) -> int:
         # keeps mid-epoch resume (skip_first_batches) working across epochs.
         loop=True,
         pack=use_packing,
+        # accelerate already shards an IterableDataset across DDP ranks by
+        # default; only do it in the generator too when asked (SHARD_BY_RANK=1),
+        # otherwise rows would be sharded twice.
+        rank=int(os.environ.get("RANK", "0") or 0) if os.environ.get("SHARD_BY_RANK") else 0,
+        world=max(1, int(os.environ.get("WORLD_SIZE", "1") or 1)) if os.environ.get("SHARD_BY_RANK") else 1,
     )
     train_dataset = IterableDataset.from_generator(
         pack_generator, gen_kwargs=gen_kwargs, features=features
