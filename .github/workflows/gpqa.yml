@@ -1,0 +1,66 @@
+name: GPQA-Diamond on Rune 1 (thinking on)
+
+on:
+  workflow_dispatch:
+    inputs:
+      shards:
+        description: "Parallel A100 containers (question shards)"
+        required: false
+        default: "6"
+      max-new:
+        description: "Max new tokens per question (thinking + answer)"
+        required: false
+        default: "8192"
+      effort:
+        description: "Reasoning effort (xhigh, high, low)"
+        required: false
+        default: "high"
+      limit:
+        description: "Questions to run (198 = all of GPQA-Diamond)"
+        required: false
+        default: "198"
+
+permissions:
+  contents: read
+
+jobs:
+  gpqa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Modal CLI
+        run: pip install modal
+
+      - name: Run GPQA-Diamond with thinking on
+        run: |
+          set -o pipefail
+          PYTHONUNBUFFERED=1 modal run eval_gpqa.py \
+            --shards "${{ inputs.shards }}" \
+            --max-new "${{ inputs.max-new }}" \
+            --effort "${{ inputs.effort }}" \
+            --limit "${{ inputs.limit }}" 2>&1 | tee gpqa.log
+
+      - name: Fetch the shard results from the volume
+        if: always()
+        run: |
+          mkdir -p artifacts
+          modal volume get runner-work output artifacts/output || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpqa-thinking
+          path: |
+            artifacts
+            gpqa.log
+            gpqa_thinking_summary.json
