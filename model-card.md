@@ -15,7 +15,7 @@ tags:
 
 # Rune 1
 
-**Rune 1** is a fast, smart open-weights coding model from **Quanti AI** — 35B total parameters with 3.2B active per token (sparse mixture-of-experts), released as a 4-bit quantized checkpoint that runs on a single consumer GPU.
+**Rune 1** is Quanti AI's most powerful release ever: a fast, smart open-weights coding model — 35B total parameters with 3.2B active per token (sparse mixture-of-experts), released as a 4-bit quantized checkpoint that runs on a single consumer GPU.
 
 It was trained on a large private deep-coding corpus: 400,000 examples of real-world software work — whole-repo reads, cross-file edits, test-driven fixes and build repair — with response-only supervision over long 24k-token packed rows.
 
