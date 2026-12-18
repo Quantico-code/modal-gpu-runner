@@ -31,7 +31,7 @@ It was trained on a large private deep-coding corpus: 400,000 examples of real-w
 | Build | Repository | Size | Notes |
 |---|---|---|---|
 | 4-bit (NF4) merged | this repo — `quantilimited/rune-1` | 64.1 GB | loads on a 24 GB GPU (~22 GB in memory) |
-| 16-bit (BF16) merge | [`quantilimited/rune-1-bf16`](https://huggingface.co/quantilimited/rune-1-bf16) | ~70 GB | full quality, no quantization loss; an 80 GB GPU, or CPU offload |
+| 16-bit (BF16) merge | [`quantilimited/rune-1-bf16`](https://huggingface.co/quantilimited/rune-1-bf16) | 114 GB, 33 shards | full quality, no quantization loss; an 80 GB GPU, or CPU offload |
 
 Prefer the 16-bit merge when memory allows — it preserves quality. Pick the 4-bit build when you need it to fit on a 24 GB GPU.
 
@@ -42,7 +42,7 @@ Prefer the 16-bit merge when memory allows — it preserves quality. Pick the 4-
 | Total parameters | 35B | 200B+ |
 | Active parameters / token | 3.2B | all of them |
 | Release format | 4-bit (NF4) and 16-bit (BF16) | 16-bit |
-| Disk footprint | ~64 GB (4-bit) · ~70 GB (16-bit) | 400 GB+ |
+| Disk footprint | ~64 GB (4-bit) · 114 GB (16-bit) | 400 GB+ |
 | Runs on | one consumer GPU | data-centre hardware only |
 
 Because only 3.2B parameters are active per token, inference is fast despite the size — and the 4-bit release means it fits where a dense model of similar quality would not.
