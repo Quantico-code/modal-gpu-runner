@@ -69,6 +69,7 @@ def train(
     epochs: int = 1,
     warmup_ratio: float = 0.001,
     lr: float = 2e-5,
+    lora_targets: str = "attention",
 ) -> str:
     t0 = time.time()
     # Single process (no torchrun): the bf16 base is sharded across both GPUs
@@ -83,6 +84,11 @@ def train(
         # Unpacked rows are single records; with sdpa (no flash-attn in this
         # image) keep the sequence length at 8192 so attention stays cheap.
         "--max-seq-len", "8192",
+        # Smoke #14: even with zero-init LoRA (B=0) and lr 2e-5, step 1's loss
+        # was 59606 -- the model outputs are garbage before any update, which
+        # points at the LoRA wrapped around the fused MoE expert parameters
+        # (target_parameters). attention-only skips that path.
+        "--lora-targets", lora_targets,
         # Smoke #12 diverged (loss 2.5e8, entropy nan) at the cycle-1 lr of
         # 1e-4: bf16 adapters are far coarser than the fp32 ones the 4-bit
         # run used, so start 5x gentler and watch every step.
@@ -122,6 +128,7 @@ def main(
     smoke: bool = False,
     smoke_steps: int = 4,
     lr: float = 2e-5,
+    lora_targets: str = "attention",
 ):
     print(
         train.remote(
@@ -132,5 +139,6 @@ def main(
             epochs=1,
             warmup_ratio=0.001,
             lr=lr,
+            lora_targets=lora_targets,
         )
     )
