@@ -1531,6 +1531,38 @@ def train_real(args: argparse.Namespace) -> int:
             "refusing to train packed rows without document-boundary support."
         )
 
+    # transformers' Trainer asserts the loss sits on args.device (cuda:0), but
+    # TRL's fused LM head computes it on the lm_head's device (cuda:1 when the
+    # base is sharded).  Move the scalar loss back before Trainer checks it --
+    # .to() is differentiable, so gradients still flow to every device.
+    if args.precision == "bf16":
+        try:
+            import torch as _torch
+
+            _root_dev = _torch.device("cuda:0")
+
+            _orig_compute_loss = trainer.compute_loss
+
+            def _compute_loss_on_root(model, inputs, return_outputs=False, num_items_in_batch=None):
+                if return_outputs:
+                    loss, outputs = _orig_compute_loss(
+                        model, inputs, return_outputs=True, num_items_in_batch=num_items_in_batch
+                    )
+                    if isinstance(loss, _torch.Tensor) and loss.device != _root_dev:
+                        loss = loss.to(_root_dev)
+                    return loss, outputs
+                loss = _orig_compute_loss(
+                    model, inputs, return_outputs=False, num_items_in_batch=num_items_in_batch
+                )
+                if isinstance(loss, _torch.Tensor) and loss.device != _root_dev:
+                    loss = loss.to(_root_dev)
+                return loss
+
+            trainer.compute_loss = _compute_loss_on_root
+            print("[fix] compute_loss moves the fused loss to cuda:0 (model parallel)", flush=True)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] compute_loss device fix skipped: {exc}", flush=True)
+
     train_result = trainer.train(resume_from_checkpoint=str(resume_path) if resume_path else None)
     elapsed = time.time() - start_time
     global_step = int(trainer.state.global_step)
