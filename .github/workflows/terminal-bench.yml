@@ -58,10 +58,14 @@ jobs:
         env:
           VERSIONS: ${{ inputs.versions }}
           LIMIT: ${{ inputs.limit }}
+          PYTHONUNBUFFERED: "1"
         run: |
           set +e
+          harbor --version
+          harbor datasets list 2>&1 | grep -i terminal-bench | head -5
           for ref in $VERSIONS; do
             echo "=== Terminal-Bench $ref ==="
+            echo "--- dry run"
             harbor run \
               -d "terminal-bench/terminal-bench@$ref" \
               -a mini-swe-agent \
@@ -72,22 +76,19 @@ jobs:
               --base-url "$RUNE_URL/v1" \
               --api-format openai_chat_completions \
               -l "$LIMIT" -n 1 \
+              -o jobs --job-name "tb-$ref" --dry-run 2>&1 | tee "harbor-dry-$ref.log"
+            echo "--- run"
+            timeout 25m harbor run \
+              -d "terminal-bench/terminal-bench@$ref" \
+              -a mini-swe-agent \
+              -m rune-1 \
+              --skip-model-parsing-and-provider-mapping \
+              --api-key-name RUNE_API_KEY \
+              --agent-env RUNE_API_KEY=dummy \
+              --base-url "$RUNE_URL/v1" \
+              --api-format openai_chat_completions \
+              -l "$LIMIT" -n 1 \
               -o jobs --job-name "tb-$ref" 2>&1 | tee "harbor-$ref.log"
-            if [ ! -d "jobs/tb-$ref" ] && [ "$ref" != "${ref%.0}" ]; then
-              short="${ref%.0}"
-              echo "=== retrying as $short ==="
-              harbor run \
-                -d "terminal-bench/terminal-bench@$short" \
-                -a mini-swe-agent \
-                -m rune-1 \
-                --skip-model-parsing-and-provider-mapping \
-                --api-key-name RUNE_API_KEY \
-                --agent-env RUNE_API_KEY=dummy \
-                --base-url "$RUNE_URL/v1" \
-                --api-format openai_chat_completions \
-                -l "$LIMIT" -n 1 \
-                -o jobs --job-name "tb-$ref" 2>&1 | tee "harbor-$ref.log"
-            fi
           done
           exit 0
 
