@@ -84,7 +84,7 @@ jobs:
               -l "$LIMIT" -n 1 \
               -o jobs --job-name "$slug" --dry-run 2>&1 | tee "harbor-dry-$slug.log"
             echo "--- run"
-            timeout "${MINUTES}m" harbor run \
+            timeout -k 30s "${MINUTES}m" harbor run \
               -d "$ref" \
               -a mini-swe-agent \
               -m rune-1 \
