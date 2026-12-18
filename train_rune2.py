@@ -123,4 +123,14 @@ def main(
     smoke_steps: int = 4,
     lr: float = 2e-5,
 ):
-    print(train.remote(timeout_seconds, save_seconds, smoke, smoke_steps, lr))
+    print(
+        train.remote(
+            timeout_seconds=timeout_seconds,
+            save_seconds=save_seconds,
+            smoke=smoke,
+            smoke_steps=smoke_steps,
+            epochs=1,
+            warmup_ratio=0.001,
+            lr=lr,
+        )
+    )
