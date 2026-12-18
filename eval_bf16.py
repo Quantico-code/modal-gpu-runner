@@ -134,13 +134,28 @@ try:
         bnb_4bit_compute_dtype=torch.bfloat16,
         bnb_4bit_use_double_quant=True,
     )
-    model = model_cls.from_pretrained(
-        MODEL_PATH,
+    load_kwargs = dict(
         quantization_config=bnb,
-        device_map="auto",
         trust_remote_code=True,
-        torch_dtype=torch.bfloat16,
+        dtype=torch.bfloat16,
     )
+    # The 16-bit merge is ~114 GB while the 4-bit load is ~60 GB (the n-gram
+    # table stays in bf16); device_map="auto" estimates the footprint from the
+    # bf16 weights, decides the model does not fit the 80 GB A100, and then
+    # refuses to offload. Pin everything to the one GPU instead, and only fall
+    # back to CPU offload if the 4-bit weights really do not fit.
+    try:
+        model = model_cls.from_pretrained(MODEL_PATH, device_map={"": 0}, **load_kwargs)
+    except ValueError as exc:
+        if "dispatched on the CPU" not in str(exc) and "enough GPU RAM" not in str(exc):
+            raise
+        log(f"[load] 4-bit weights did not fit the GPU ({str(exc)[:160]}); retrying with CPU offload")
+        model = model_cls.from_pretrained(
+            MODEL_PATH,
+            device_map="auto",
+            llm_int8_enable_fp32_cpu_offload=True,
+            **load_kwargs,
+        )
     model.eval()
     results["load"] = {
         "class": model_cls.__name__,
