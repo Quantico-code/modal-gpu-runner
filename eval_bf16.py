@@ -177,9 +177,12 @@ try:
     save()
     log("[load] model loaded")
 except Exception as exc:  # noqa: BLE001
+    import traceback
+
     results["load"] = {"error": f"{type(exc).__name__}: {exc}"[:800]}
     save()
     print(f"[load] failed: {type(exc).__name__}: {str(exc)[:600]}", flush=True)
+    print("[load] last frames:\n" + "".join(traceback.format_exc(limit=-10)), flush=True)
     raise SystemExit(1)
 
 # ---------------- 1. in-domain holdout loss ----------------
