@@ -70,7 +70,12 @@ SPLIT = WORK / "holdout_split.json"
 RESULTS = OUT / "rune1_bf16_eval.json"
 
 GPQA_REPO = "Idavidrein/gpqa"
-GPQA_PROMPT = """Answer the following multiple choice question. Think step by step, then give your final answer as a single line formatted exactly as "Answer: <letter>".
+GPQA_PROMPT = """Answer the following multiple choice question.
+
+Put your final answer on the FIRST line, exactly as:
+Answer: <letter>
+
+Then explain your choice in at most 100 words.
 
 {question}
 
@@ -332,10 +337,14 @@ try:
         reply = tokenizer.decode(gen[0][ids.shape[1]:], skip_special_tokens=True)
         if answered == 0:
             print(f"[gpqa] sample answer: {reply[:300]!r}", flush=True)
+        # The prompt asks for the answer on the first line, so the first match is
+        # the model's answer; fall back to a bare letter at the start of a line.
         m = re.findall(r"Answer:\s*\(?([ABCD])\)?", reply, flags=re.I)
         if not m:
+            m = re.findall(r"(?m)^\s*\*{0,2}\(?([ABCD])\)?(?:[).:\s]|$)", reply)
+        if not m:
             unparsed += 1
-        elif m[-1].upper() == gold:
+        elif m[0].upper() == gold:
             correct += 1
         answered += 1
 
