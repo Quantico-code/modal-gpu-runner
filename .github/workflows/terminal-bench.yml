@@ -3,12 +3,12 @@ name: Terminal-Bench on Rune 1
 on:
   workflow_dispatch:
     inputs:
-      versions:
-        description: "Terminal-Bench dataset refs to run (space-separated)"
+      datasets:
+        description: "Harbor dataset refs to run (space-separated)"
         required: false
-        default: "4.1.0 2.1.0"
+        default: "terminal-bench/terminal-bench@4.1.0 terminal-bench/terminal-bench-2-1@2.0.2"
       limit:
-        description: "Max tasks per version (harbor -l)"
+        description: "Max tasks per dataset (harbor -l)"
         required: false
         default: "1"
 
@@ -18,7 +18,7 @@ permissions:
 jobs:
   tb:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 80
     env:
       MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
       MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
@@ -56,18 +56,19 @@ jobs:
 
       - name: Run Terminal-Bench
         env:
-          VERSIONS: ${{ inputs.versions }}
+          DATASETS: ${{ inputs.datasets }}
           LIMIT: ${{ inputs.limit }}
           PYTHONUNBUFFERED: "1"
         run: |
           set +e
           harbor --version
           harbor datasets list 2>&1 | grep -i terminal-bench | head -5
-          for ref in $VERSIONS; do
-            echo "=== Terminal-Bench $ref ==="
+          for ref in $DATASETS; do
+            slug="tb-$(echo "$ref" | sed 's/[^A-Za-z0-9]/-/g')"
+            echo "=== $ref ==="
             echo "--- dry run"
             harbor run \
-              -d "terminal-bench/terminal-bench@$ref" \
+              -d "$ref" \
               -a mini-swe-agent \
               -m rune-1 \
               --skip-model-parsing-and-provider-mapping \
@@ -76,10 +77,10 @@ jobs:
               --base-url "$RUNE_URL/v1" \
               --api-format openai_chat_completions \
               -l "$LIMIT" -n 1 \
-              -o jobs --job-name "tb-$ref" --dry-run 2>&1 | tee "harbor-dry-$ref.log"
+              -o jobs --job-name "$slug" --dry-run 2>&1 | tee "harbor-dry-$slug.log"
             echo "--- run"
             timeout 25m harbor run \
-              -d "terminal-bench/terminal-bench@$ref" \
+              -d "$ref" \
               -a mini-swe-agent \
               -m rune-1 \
               --skip-model-parsing-and-provider-mapping \
@@ -88,7 +89,7 @@ jobs:
               --base-url "$RUNE_URL/v1" \
               --api-format openai_chat_completions \
               -l "$LIMIT" -n 1 \
-              -o jobs --job-name "tb-$ref" 2>&1 | tee "harbor-$ref.log"
+              -o jobs --job-name "$slug" 2>&1 | tee "harbor-$slug.log"
           done
           exit 0
 
