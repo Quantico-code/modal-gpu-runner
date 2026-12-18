@@ -50,6 +50,9 @@ OUTPUT_DIR = "/work/checkpoints/pass2b"
         "TOKENIZERS_PARALLELISM": "false",
         "OMP_NUM_THREADS": "4",
         "MKL_NUM_THREADS": "4",
+        # Fewer fragmentation-driven OOMs when PEFT adds adapters on top of a
+        # nearly full 80 GB card.
+        "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
         # Skip the ~1h full token-stats pass: the time-boxed run needs the
         # budget for training steps, not tokenizing 392k records first.
         "SKIP_TOKEN_STATS": "1",

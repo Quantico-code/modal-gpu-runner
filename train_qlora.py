@@ -646,7 +646,30 @@ def _load_transformers_model(args: argparse.Namespace):
         # 16-bit training: no quantization.  The BF16 base is ~107 GiB, so
         # device_map="auto" shards it across every visible GPU (model
         # parallel, single stream) instead of quantizing it to 4-bit.
+        # accelerate's auto balance is a greedy first-fit: it fills GPU 0
+        # almost to capacity (~78 GiB of 107) and dumps the rest on GPU 1,
+        # which leaves no room for the LoRA adapters.  Cap each GPU's share
+        # explicitly so the split is even, and read MAX_MEMORY_MAP to tune.
         print("[model] 16-bit (bf16) base, sharded across visible GPUs with device_map=auto", flush=True)
+        max_memory: Optional[Dict[str, Any]] = None
+        try:
+            n_gpus = torch.cuda.device_count()
+            if n_gpus >= 2:
+                if n_gpus == 2:
+                    # ~107 GiB base: 54 + 60 covers it with no CPU offload
+                    # and ~19-25 GiB free per card for adapters + activations.
+                    max_memory = {"0": "54GiB", "1": "60GiB"}
+                else:
+                    share = min(30, int(79.0 * n_gpus // n_gpus))
+                    max_memory = {str(i): f"{share}GiB" for i in range(n_gpus)}
+            override = os.environ.get("MAX_MEMORY_MAP")
+            if override:
+                max_memory = dict(kv.split("=", 1) for kv in override.split(","))
+            if max_memory:
+                load_kwargs["max_memory"] = max_memory
+                print(f"[model] max_memory={max_memory}", flush=True)
+        except Exception as exc:  # noqa: BLE001
+            print(f"[warn] max_memory planning skipped ({exc}); using device_map=auto as-is", flush=True)
     else:
         from peft import prepare_model_for_kbit_training
         from transformers import BitsAndBytesConfig
@@ -673,6 +696,15 @@ def _load_transformers_model(args: argparse.Namespace):
         load_kwargs["attn_implementation"] = "sdpa"
         model = model_cls.from_pretrained(args.model, dtype=torch.bfloat16, **load_kwargs)
     model.config.use_cache = False
+    if args.precision == "bf16":
+        # Show the actual split so an uneven device_map is caught in the log
+        # instead of surfacing later as an OOM inside PEFT.
+        try:
+            for _d in range(torch.cuda.device_count()):
+                _gib = torch.cuda.memory_allocated(_d) / 2**30
+                print(f"[model] gpu{_d} allocated after load: {_gib:.1f} GiB", flush=True)
+        except Exception:  # noqa: BLE001
+            pass
     if args.precision == "4bit":
         model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
     else:
@@ -699,9 +731,14 @@ def _load_transformers_model(args: argparse.Namespace):
             ]
             model = get_peft_model(model, LoraConfig(**lora_kwargs))
         except Exception as exc:
-            print(f"[warn] PEFT target_parameters failed ({exc}); using linear targets only", flush=True)
-            lora_kwargs.pop("target_parameters", None)
-            model = get_peft_model(model, LoraConfig(**lora_kwargs))
+            # A failed attempt leaves a partially injected adapter behind;
+            # re-running get_peft_model on top would double-inject.  Fail
+            # loudly instead so the run is never silently wrong.
+            raise SystemExit(
+                f"LoRA target_parameters injection failed ({exc}). Fix the "
+                "underlying error (usually GPU memory) and rerun; do not "
+                "fall back, or adapters would be injected twice."
+            )
     else:
         model = get_peft_model(model, LoraConfig(**lora_kwargs))
     return model, tokenizer
