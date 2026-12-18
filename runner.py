@@ -27,6 +27,10 @@ volume = modal.Volume.from_name("runner-work", create_if_missing=True)
 # so scripts can authenticate with Hugging Face without any token in code.
 hf_secret = modal.Secret.from_name("huggingface-secret")
 
+# GPU count can be raised per dispatch (RUNNER_GPU_COUNT) for scripts that
+# shard a >80 GB model across cards with device_map, e.g. the bf16 checks.
+_gpu_count = max(1, int(os.environ.get("RUNNER_GPU_COUNT", "1") or 1))
+
 image = (
     modal.Image.debian_slim(python_version="3.11")
     .apt_install("git")
@@ -82,7 +86,7 @@ def _fetch_dataset(repo_id: str) -> None:
 
 @app.function(
     image=image,
-    gpu="A100-80GB",
+    gpu=f"A100-80GB:{_gpu_count}",
     volumes={str(WORK): volume},
     secrets=[hf_secret],
     timeout=60 * 60 * 6,  # hard cap of 6 hours per run

@@ -27,6 +27,10 @@ on:
         description: "Directory on /work to publish (default: the merged model)"
         required: false
         default: "/work/checkpoints/pass1/merged"
+      gpu_count:
+        description: "How many A100-80GB GPUs the container gets (default 1; use 2+ to shard a big bf16 model)"
+        required: false
+        default: "1"
 
 permissions:
   contents: read
@@ -38,6 +42,7 @@ jobs:
       MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
       MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      RUNNER_GPU_COUNT: ${{ inputs.gpu_count }}
     steps:
       - uses: actions/checkout@v4
 
