@@ -1524,19 +1524,28 @@ def train_real(args: argparse.Namespace) -> int:
                 outputs = model(**inputs)
                 logits = outputs.logits
                 if labels is not None:
-                    # Cross-entropy over the response tokens only: selecting the
-                    # masked rows before the fp32 upcast keeps the loss buffers
-                    # in the megabytes, where the model's internal loss (which
-                    # upcasts the whole vocab x seq logits to fp32) needed ~20 GB
-                    # and OOM'd the backward pass on the fuller GPU.
+                    # Cross-entropy over the response tokens only, computed in
+                    # 1024-token chunks: the vocab is ~248k wide, so even the
+                    # masked fp32 logits of one 8k-token row are ~7 GB and
+                    # OOM'd both GPUs.  Chunking keeps the loss buffers at
+                    # ~1 GB while the sum/count reduction stays exact.
                     lab = labels.to(logits.device)
                     shift_labels = lab[:, 1:]
                     shift_logits = logits[:, :-1, :]
-                    mask = shift_labels != -100
-                    if mask.any():
-                        loss = torch.nn.functional.cross_entropy(
-                            shift_logits[mask].float(), shift_labels[mask]
-                        )
+                    ce_sum = logits.new_zeros((), dtype=torch.float32)
+                    n_tok = 0
+                    for b in range(shift_labels.size(0)):
+                        pos = (shift_labels[b] != -100).nonzero(as_tuple=True)[0]
+                        for start in range(0, pos.numel(), 1024):
+                            idx = pos[start : start + 1024]
+                            ce_sum = ce_sum + torch.nn.functional.cross_entropy(
+                                shift_logits[b, idx].float(),
+                                shift_labels[b, idx],
+                                reduction="sum",
+                            )
+                            n_tok += int(idx.numel())
+                    if n_tok > 0:
+                        loss = ce_sum / max(n_tok, 1)
                     else:
                         loss = logits.sum() * 0.0
                 else:
