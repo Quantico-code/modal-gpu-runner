@@ -1,10 +1,15 @@
 # Benchmarks — the field, and what's measured so far
 
-No official benchmark has been run on Rune 1 yet. Terminal-Bench 4.1 and
-FrontierCode-AA are the next cycle's job (official harnesses plus a Modal GPU
-run of `eval_holdout.py` / `gpqa_eval.py`). The one measured signal so far is
-in-domain: on the training distribution's own 8k holdout, loss fell 0.37 →
-0.0144 over cycle 1.
+No official Terminal-Bench or FrontierCode-AA run has been posted for Rune 1
+yet — that is the next cycle's job. The measurements below come from our own
+harness (`eval_bf16.py`) running the 16-bit (BF16) merge loaded 4-bit on one
+A100-80GB, so they are only comparable within themselves.
+
+| Measurement | Rune 1 (cycle 1) | Setup |
+|---|---|---|
+| GPQA-Diamond | 42.2% (19/45) | 45 of the 198 questions before the time budget ran out; 10 answers printed no letter (19 of 35 parsed answers right). Options shuffled per question, thinking off, answer line first |
+| In-domain holdout | loss 0.2799 · ppl 1.323 | 60 held-out records, 211,531 tokens, 4,096-token cap per record, response tokens only |
+| Training holdout (cycle 1) | loss 0.37 → 0.0144 | the training run's own packed 8k eval |
 
 ## Terminal-Bench 4.1 — where the field sits
 
@@ -67,8 +72,9 @@ builds the official harnesses.
 | AutomationBench-AA | pending | Artificial Analysis |
 | DeepSWE v1.1 | pending | Qwen vendor |
 | NL2Repo | pending | Qwen vendor |
-| GPQA | pending (out of domain; `gpqa_eval.py` ready) | Qwen vendor |
-| **Dataset holdout (8k)** | **measured** — 0.37 → 0.0144 | our `eval_holdout.py` |
+| GPQA-Diamond | **measured** — 42.2% (19/45, time-capped) | our `eval_bf16.py` |
+| **In-domain holdout (4k)** | **measured** — loss 0.2799, ppl 1.323 | our `eval_bf16.py` |
+| **Dataset holdout (8k, training)** | **measured** — 0.37 → 0.0144 | training eval |
 
 Frontier context (Terminal-Bench 4.1, per the tbench.ai board): Copilot Fusion
 71.2%, GPT-6.3 Astra 68.2%, Opus 5.5 65.8%, Fable 5.2 65.8%, Gemini 4 Carbon

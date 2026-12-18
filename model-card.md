@@ -49,7 +49,13 @@ Because only 3.2B parameters are active per token, inference is fast despite the
 
 ## Benchmarks
 
-No official benchmark has been run on Rune 1 yet — the Terminal-Bench 4.1 and FrontierCode-AA runs are the next cycle's job. The one measured signal so far is in-domain: on the training distribution's own held-out set, loss fell from 0.37 to 0.0144 over cycle 1 — the clearest signal of what the model learned.
+No official Terminal-Bench or FrontierCode-AA run has been posted for Rune 1 yet — that is the next cycle's job. What has been measured, on the 16-bit (BF16) build loaded 4-bit on one A100-80GB with our own harness:
+
+| Measurement | Rune 1 (cycle 1) | Setup |
+|---|---|---|
+| GPQA-Diamond | 42.2% (19/45) | 45 of the 198 questions before the time budget ran out; 10 answers printed no letter (19 of 35 parsed answers right). Options shuffled per question, thinking off, answer line first |
+| In-domain holdout | loss 0.2799 · ppl 1.323 | 60 held-out records, 211,531 tokens, 4,096-token cap per record, response tokens only |
+| Training holdout | loss 0.37 → 0.0144 | the training run's own packed 8k eval |
 
 ### Terminal-Bench 4.1 — where the field sits
 
