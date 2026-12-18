@@ -1521,8 +1521,26 @@ def train_real(args: argparse.Namespace) -> int:
                 labels = inputs.pop("labels", None)
                 inputs.pop("seq_lengths", None)
                 inputs["use_cache"] = False
-                outputs = model(**inputs, labels=labels)
-                loss = outputs.loss
+                outputs = model(**inputs)
+                logits = outputs.logits
+                if labels is not None:
+                    # Cross-entropy over the response tokens only: selecting the
+                    # masked rows before the fp32 upcast keeps the loss buffers
+                    # in the megabytes, where the model's internal loss (which
+                    # upcasts the whole vocab x seq logits to fp32) needed ~20 GB
+                    # and OOM'd the backward pass on the fuller GPU.
+                    lab = labels.to(logits.device)
+                    shift_labels = lab[:, 1:]
+                    shift_logits = logits[:, :-1, :]
+                    mask = shift_labels != -100
+                    if mask.any():
+                        loss = torch.nn.functional.cross_entropy(
+                            shift_logits[mask].float(), shift_labels[mask]
+                        )
+                    else:
+                        loss = logits.sum() * 0.0
+                else:
+                    loss = outputs.loss
                 if (
                     isinstance(loss, torch.Tensor)
                     and loss.device.type == "cuda"
