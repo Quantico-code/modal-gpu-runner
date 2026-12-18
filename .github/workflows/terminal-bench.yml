@@ -1,0 +1,111 @@
+name: Terminal-Bench on Rune 1
+
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: "Terminal-Bench dataset refs to run (space-separated)"
+        required: false
+        default: "4.1.0 2.1.0"
+      limit:
+        description: "Max tasks per version (harbor -l)"
+        required: false
+        default: "2"
+
+permissions:
+  contents: read
+
+jobs:
+  tb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Modal CLI and Harbor
+        run: pip install modal "harbor[modal]"
+
+      - name: Deploy the Rune 1 endpoint
+        run: |
+          set -o pipefail
+          modal deploy serve_rune.py | tee deploy.log
+          URL=$(grep -o 'https://[A-Za-z0-9./_-]*\.modal\.run' deploy.log | head -1)
+          if [ -z "$URL" ]; then
+            echo "no endpoint URL in the deploy output"; exit 1
+          fi
+          echo "RUNE_URL=$URL" >> "$GITHUB_ENV"
+          echo "endpoint: $URL"
+
+      - name: Wait for Rune 1 to load
+        run: |
+          for i in $(seq 1 150); do
+            if curl -sf "$RUNE_URL/health"; then
+              echo; echo "Rune 1 is up"; exit 0
+            fi
+            sleep 5
+          done
+          echo "Rune 1 did not come up in time"; exit 1
+
+      - name: Run Terminal-Bench
+        env:
+          VERSIONS: ${{ inputs.versions }}
+          LIMIT: ${{ inputs.limit }}
+        run: |
+          set +e
+          for ref in $VERSIONS; do
+            echo "=== Terminal-Bench $ref ==="
+            harbor run \
+              -d "terminal-bench/terminal-bench@$ref" \
+              -a mini-swe-agent \
+              -m rune-1 \
+              --skip-model-parsing-and-provider-mapping \
+              --api-key-name RUNE_API_KEY \
+              --agent-env RUNE_API_KEY=dummy \
+              --base-url "$RUNE_URL/v1" \
+              --api-format openai_chat_completions \
+              -l "$LIMIT" -n 1 \
+              -o jobs --job-name "tb-$ref" 2>&1 | tee "harbor-$ref.log"
+            if [ ! -d "jobs/tb-$ref" ] && [ "$ref" != "${ref%.0}" ]; then
+              short="${ref%.0}"
+              echo "=== retrying as $short ==="
+              harbor run \
+                -d "terminal-bench/terminal-bench@$short" \
+                -a mini-swe-agent \
+                -m rune-1 \
+                --skip-model-parsing-and-provider-mapping \
+                --api-key-name RUNE_API_KEY \
+                --agent-env RUNE_API_KEY=dummy \
+                --base-url "$RUNE_URL/v1" \
+                --api-format openai_chat_completions \
+                -l "$LIMIT" -n 1 \
+                -o jobs --job-name "tb-$ref" 2>&1 | tee "harbor-$ref.log"
+            fi
+          done
+          exit 0
+
+      - name: Stop the Rune 1 endpoint
+        if: always()
+        run: modal app stop rune-serve || true
+
+      - name: List the results
+        if: always()
+        run: |
+          find jobs -maxdepth 3 -type f | head -80 || true
+          for f in harbor-*.log; do echo "--- $f"; tail -40 "$f" || true; done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: harbor-jobs
+          path: |
+            jobs
+            harbor-*.log
+            deploy.log
