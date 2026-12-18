@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       datasets:
-        description: "Harbor dataset refs to run (space-separated)"
+        description: "Harbor dataset refs to run (space-separated); default terminal-bench/terminal-bench@4.1.0; DeepSWE v1.1 is datacurve/deep-swe-1-1@sha256:5affcd534fd90ac85d202d4c63f8b35ddc942140afdd5d60014a21365440a2f5"
         required: false
-        default: "terminal-bench/terminal-bench@4.1.0 terminal-bench/terminal-bench-2-1@2.0.2"
+        default: "terminal-bench/terminal-bench@4.1.0"
       limit:
         description: "Max tasks per dataset (harbor -l)"
         required: false
