@@ -73,8 +73,8 @@ Apache-2.0.
     image=image,
     volumes={"/work": volume},
     secrets=[hf_secret],
-    cpu=16,
-    memory=204800,
+    cpu=8,
+    memory=163840,
     timeout=60 * 60 * 3,
     env={"HF_HUB_DISABLE_PROGRESS_BARS": "1", "TOKENIZERS_PARALLELISM": "false"},
 )
