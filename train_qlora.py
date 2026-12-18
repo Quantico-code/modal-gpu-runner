@@ -1154,15 +1154,22 @@ def train_real(args: argparse.Namespace) -> int:
             overwrite=args.overwrite_split,
         )
         holdout_ids = set(split["holdout_ids"])
-        token_stats = compute_token_stats(
-            args.dataset,
-            args.model,
-            args.max_seq_len,
-            holdout_ids=holdout_ids,
-            workers=args.stats_workers,
-            limit_records=args.subset_records or None,
-            offset_records=args.subset_offset,
-        )
+        if os.environ.get("SKIP_TOKEN_STATS"):
+            # The full token-length stats pass tokenizes all 392k records and
+            # takes ~1 h on 4 ranks; for a short time-boxed run use a rough
+            # packed-row estimate instead so the budget goes to training steps.
+            token_stats = {"records": 392000, "packed_rows": 160000, "estimated": True}
+            print("[tokens] SKIP_TOKEN_STATS: using estimated stats (packed_rows=160000)", flush=True)
+        else:
+            token_stats = compute_token_stats(
+                args.dataset,
+                args.model,
+                args.max_seq_len,
+                holdout_ids=holdout_ids,
+                workers=args.stats_workers,
+                limit_records=args.subset_records or None,
+                offset_records=args.subset_offset,
+            )
         (output_dir / "token_stats.json").write_text(
             json.dumps(token_stats, indent=2), encoding="utf-8"
         )
