@@ -1726,6 +1726,46 @@ def mock_train(args: argparse.Namespace) -> int:
     return 0
 
 
+def merge_only(args: argparse.Namespace) -> int:
+    """No training: load the latest checkpoint and merge-save the model."""
+    import torch
+
+    output_dir = Path(args.output_dir)
+    ckpt = _find_auto_resume(output_dir)
+    if ckpt is None:
+        raise SystemExit(f"no resumable checkpoint under {output_dir}")
+    print(f"[merge-only] loading checkpoint {ckpt}", flush=True)
+
+    from unsloth import FastLanguageModel
+
+    model, tokenizer = FastLanguageModel.from_pretrained(
+        model_name=str(ckpt),
+        max_seq_length=args.max_seq_len,
+        load_in_4bit=True,
+        dtype=torch.bfloat16,
+    )
+    merged_dir = output_dir / "merged"
+    _merge_and_save(model, tokenizer, merged_dir, args.merge_method, "unsloth")
+    print(f"[save] merged model saved to {merged_dir} ({args.merge_method})", flush=True)
+
+    summary = {
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "mode": "merge_only",
+        "backend": "unsloth",
+        "model": args.model,
+        "output_dir": str(output_dir),
+        "checkpoint": str(ckpt),
+        "merged_dir": str(merged_dir),
+        "merge_method": args.merge_method,
+        "status": "merged",
+    }
+    (output_dir / "training_summary.json").write_text(
+        json.dumps(summary, indent=2), encoding="utf-8"
+    )
+    _publish_artifacts(Path(args.artifact_dir), output_dir, None, ())
+    return 0
+
+
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
@@ -1807,6 +1847,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--smoke-steps", type=int, default=DEFAULT_SMOKE_STEPS)
     p.add_argument("--mock-model", action="store_true", help="CPU-only mock smoke (no GPU)")
     p.add_argument(
+        "--merge-only",
+        nargs="?",
+        const="auto",
+        default=None,
+        help="skip training: load the latest checkpoint and merge-save the model",
+    )
+    p.add_argument(
         "--merge-on-stop",
         action="store_true",
         help="also merge the model when a run stops on its time budget, so a usable "
@@ -1867,6 +1914,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
     if args.mock_model:
         return mock_train(args)
+    if args.merge_only is not None:
+        return merge_only(args)
     return train_real(args)
 
 
