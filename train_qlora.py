@@ -658,13 +658,13 @@ def _load_transformers_model(args: argparse.Namespace):
                 if n_gpus == 2:
                     # ~107 GiB base: 54 + 60 covers it with no CPU offload
                     # and ~19-25 GiB free per card for adapters + activations.
-                    max_memory = {"0": "54GiB", "1": "60GiB"}
+                    max_memory = {0: "54GiB", 1: "60GiB"}
                 else:
                     share = min(30, int(79.0 * n_gpus // n_gpus))
-                    max_memory = {str(i): f"{share}GiB" for i in range(n_gpus)}
+                    max_memory = {i: f"{share}GiB" for i in range(n_gpus)}
             override = os.environ.get("MAX_MEMORY_MAP")
             if override:
-                max_memory = dict(kv.split("=", 1) for kv in override.split(","))
+                max_memory = {int(k): v for k, v in (kv.split("=", 1) for kv in override.split(","))}
             if max_memory:
                 load_kwargs["max_memory"] = max_memory
                 print(f"[model] max_memory={max_memory}", flush=True)
