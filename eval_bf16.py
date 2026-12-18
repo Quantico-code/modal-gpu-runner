@@ -2,11 +2,20 @@
 
 Runs inside the "Run script on A100" workflow (runner.py). It takes the BF16
 merge that sits on the volume at /work/checkpoints/pass1/merged, loads it in
-4-bit NF4 so the 35B model fits the 80 GB GPU, and measures:
+4-bit NF4 so the model fits the 80 GB GPU, and measures:
 
-  1. in-domain holdout loss / perplexity on the dataset's own 8k holdout
+  1. in-domain holdout loss / perplexity on the dataset's own 8k holdout,
+     scoring only the assistant response tokens (the prompt is masked out of
+     the labels, exactly as train_qlora.encode_record does it)
   2. GPQA-Diamond accuracy on a sequential subset (options shuffled per
-     question with a stable seed, chain-of-thought, answer-letter match)
+     question with a stable seed, direct answers through the bundled Qwen4
+     chat template with thinking off, answer-letter match)
+
+The merge is a VLM checkpoint (Qwen4MoeForConditionalGeneration: the text
+weights live under model.language_model), so it is loaded through
+AutoModelForImageTextToText -- AutoModelForCausalLM would pick the text-only
+Qwen4MoeForCausalLM and miss those weights.  This is the same loading path
+train_qlora._load_transformers_model uses.
 
 Time is capped by --budget (seconds from script start) so one run stays inside
 the £3 of Modal credit. Results go to /work/output/rune1_bf16_eval.json and the
@@ -24,8 +33,31 @@ import re
 import time
 import zlib
 
+# Quiet the log: 33 shards of tqdm bars flood the workflow log and trip the
+# runner's output rate limit, which then drops the lines that matter.
+os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+
 import torch
-from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+try:  # transformers 5.x name for image-text-to-text models
+    from transformers import AutoModelForImageTextToText
+except ImportError:  # older transformers
+    from transformers import AutoModelForVision2Seq as AutoModelForImageTextToText
+
+try:
+    from huggingface_hub.utils import disable_progress_bars
+
+    disable_progress_bars()
+except Exception:  # noqa: BLE001
+    pass
+try:
+    from transformers.utils import logging as hf_logging
+
+    hf_logging.disable_progress_bar()
+    hf_logging.set_verbosity_warning()
+except Exception:  # noqa: BLE001
+    pass
 
 WORK = pathlib.Path("/work")
 OUT = WORK / "output"
@@ -62,11 +94,16 @@ def el() -> float:
     return round(time.time() - T0, 1)
 
 
+def log(msg: str) -> None:
+    print(f"{msg} t={el()}s", flush=True)
+
+
 results = {
     "model": "quantilimited/rune-1-bf16 (16-bit BF16 merge, loaded 4-bit NF4)",
     "model_path": MODEL_PATH,
     "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     "budget_s": args.budget,
+    "load": {},
     "holdout": {},
     "gpqa": {},
 }
@@ -77,23 +114,46 @@ def save() -> None:
 
 
 save()
-print(f"[eval] start; budget {args.budget}s", flush=True)
+log(f"[eval] start; budget {args.budget}s")
 
-tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH, trust_remote_code=True)
+# ---------------- 0. load the 16-bit merge ----------------
+try:
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH, trust_remote_code=True)
+    if tokenizer.pad_token is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    log("[load] tokenizer ready")
 
-bnb = BitsAndBytesConfig(
-    load_in_4bit=True,
-    bnb_4bit_quant_type="nf4",
-    bnb_4bit_compute_dtype=torch.bfloat16,
-)
-model = AutoModelForCausalLM.from_pretrained(
-    MODEL_PATH,
-    quantization_config=bnb,
-    device_map="auto",
-    trust_remote_code=True,
-)
-model.eval()
-print(f"[eval] model loaded at {el()}s", flush=True)
+    config = AutoConfig.from_pretrained(MODEL_PATH, trust_remote_code=True)
+    is_vlm = hasattr(config, "vision_config")
+    model_cls = AutoModelForImageTextToText if is_vlm else AutoModelForCausalLM
+    log(f"[load] config model_type={getattr(config, 'model_type', '?')} vision={is_vlm} class={model_cls.__name__}")
+
+    bnb = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_compute_dtype=torch.bfloat16,
+        bnb_4bit_use_double_quant=True,
+    )
+    model = model_cls.from_pretrained(
+        MODEL_PATH,
+        quantization_config=bnb,
+        device_map="auto",
+        trust_remote_code=True,
+        torch_dtype=torch.bfloat16,
+    )
+    model.eval()
+    results["load"] = {
+        "class": model_cls.__name__,
+        "seconds": el(),
+        "cuda_allocated_gb": round(torch.cuda.memory_allocated() / 1e9, 1),
+    }
+    save()
+    log("[load] model loaded")
+except Exception as exc:  # noqa: BLE001
+    results["load"] = {"error": f"{type(exc).__name__}: {exc}"[:800]}
+    save()
+    print(f"[load] failed: {type(exc).__name__}: {str(exc)[:600]}", flush=True)
+    raise SystemExit(1)
 
 # ---------------- 1. in-domain holdout loss ----------------
 try:
@@ -106,44 +166,65 @@ try:
                 records.append(rec)
             if len(records) >= args.holdout:
                 break
-    print(f"[holdout] {len(records)} records collected, t={el()}s", flush=True)
+    log(f"[holdout] {len(records)} records collected")
 
     total_loss = 0.0
     total_tokens = 0
+    scored = 0
+    stopped = False
     with torch.no_grad():
-        for i, rec in enumerate(records):
-            text = tokenizer.apply_chat_template(
-                rec["messages"], tokenize=False, add_generation_prompt=False
-            )
-            ids = tokenizer(text, return_tensors="pt", add_special_tokens=False).input_ids[:, :4096].to(
-                model.device
-            )
-            out = model(input_ids=ids, labels=ids)
-            n = int((ids != -100).sum())
-            total_loss += float(out.loss) * (n - 1)
-            total_tokens += n - 1
-            if (i + 1) % 10 == 0:
-                print(
-                    f"[holdout] {i + 1}/{len(records)} loss={total_loss / max(total_tokens, 1):.4f} t={el()}s",
-                    flush=True,
-                )
+        for rec in records:
             if time.time() > STOP - 300:
+                stopped = True
                 print("[holdout] stopped early for the time budget", flush=True)
                 break
+            messages = rec.get("messages") or []
+            if len(messages) < 2:
+                continue
+            full_text = tokenizer.apply_chat_template(
+                messages, tokenize=False, add_generation_prompt=False
+            )
+            prompt_text = tokenizer.apply_chat_template(
+                messages[:2], tokenize=False, add_generation_prompt=True
+            )
+            full_ids = tokenizer.encode(full_text, add_special_tokens=False)
+            prompt_ids = tokenizer.encode(prompt_text, add_special_tokens=False)
+            prefix = 0
+            for a, b in zip(full_ids, prompt_ids):
+                if a != b:
+                    break
+                prefix += 1
+            keep = min(len(full_ids), 4096)
+            mask = min(prefix, keep)
+            ids_list = full_ids[:keep]
+            labels_list = [-100] * mask + full_ids[mask:keep]
+            if mask >= keep:
+                continue
+            ids = torch.tensor([ids_list], device=model.device)
+            labels = torch.tensor([labels_list], device=model.device)
+            n = int((labels != -100).sum())
+            out = model(input_ids=ids, labels=labels)
+            total_loss += float(out.loss) * n
+            total_tokens += n
+            scored += 1
+            if scored % 10 == 0:
+                log(f"[holdout] {scored}/{len(records)} loss={total_loss / max(total_tokens, 1):.4f}")
 
     loss = total_loss / max(total_tokens, 1)
     results["holdout"] = {
-        "records": len(records),
+        "records": scored,
         "tokens_scored": total_tokens,
         "loss": round(loss, 4),
         "perplexity": round(math.exp(min(loss, 20)), 3),
+        "max_tokens_per_record": 4096,
+        "stopped_early_for_budget": stopped,
     }
     save()
-    print(f"[holdout] loss={loss:.4f} ppl={results['holdout']['perplexity']} t={el()}s", flush=True)
+    log(f"[holdout] loss={loss:.4f} ppl={results['holdout']['perplexity']}")
 except Exception as exc:  # noqa: BLE001
-    results["holdout"] = {"error": repr(exc)}
+    results["holdout"] = {"error": f"{type(exc).__name__}: {exc}"[:800]}
     save()
-    print(f"[holdout] failed: {exc!r}", flush=True)
+    print(f"[holdout] failed: {type(exc).__name__}: {str(exc)[:600]}", flush=True)
 
 # ---------------- 2. GPQA-Diamond ----------------
 try:
@@ -154,10 +235,11 @@ try:
         ds = load_dataset(
             GPQA_REPO, "gpqa_diamond", split="train", token=token, trust_remote_code=True
         )
-    except Exception:
+    except Exception as exc:  # noqa: BLE001
+        print(f"[gpqa] trust_remote_code load failed ({type(exc).__name__}); retrying without it", flush=True)
         ds = load_dataset(GPQA_REPO, "gpqa_diamond", split="train", token=token)
     questions = list(ds)
-    print(f"[gpqa] {len(questions)} questions available, t={el()}s", flush=True)
+    log(f"[gpqa] {len(questions)} questions available")
 
     correct = 0
     answered = 0
@@ -165,7 +247,7 @@ try:
     stopped = False
     limit = min(len(questions), args.gpqa)
 
-    for i, q in enumerate(questions[:limit]):
+    for q in questions[:limit]:
         if time.time() > STOP - 120:
             stopped = True
             break
@@ -188,15 +270,29 @@ try:
             c=shuffled[2],
             d=shuffled[3],
         )
-        ids = tokenizer(prompt, return_tensors="pt").input_ids.to(model.device)
+        try:
+            text = tokenizer.apply_chat_template(
+                [{"role": "user", "content": prompt}],
+                tokenize=False,
+                add_generation_prompt=True,
+                enable_thinking=False,
+            )
+        except Exception:  # noqa: BLE001
+            text = prompt
+        enc = tokenizer(text, return_tensors="pt")
+        ids = enc.input_ids.to(model.device)
+        attn = enc.attention_mask.to(model.device)
         gen = model.generate(
             ids,
+            attention_mask=attn,
             max_new_tokens=args.max_new,
             do_sample=False,
-            pad_token_id=tokenizer.eos_token_id,
+            pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,
         )
-        text = tokenizer.decode(gen[0][ids.shape[1]:], skip_special_tokens=True)
-        m = re.findall(r"Answer:\s*\(?([ABCD])\)?", text, flags=re.I)
+        reply = tokenizer.decode(gen[0][ids.shape[1]:], skip_special_tokens=True)
+        if answered == 0:
+            print(f"[gpqa] sample answer: {reply[:300]!r}", flush=True)
+        m = re.findall(r"Answer:\s*\(?([ABCD])\)?", reply, flags=re.I)
         if not m:
             unparsed += 1
         elif m[-1].upper() == gold:
@@ -210,13 +306,10 @@ try:
                 "correct": correct,
                 "unparsed": unparsed,
                 "accuracy": round(100.0 * correct / max(answered, 1), 1),
-                "stopped_early_for_budget": stopped,
+                "stopped_early_for_budget": False,
             }
             save()
-            print(
-                f"[gpqa] {answered}/{limit} correct={correct} unparsed={unparsed} t={el()}s",
-                flush=True,
-            )
+            log(f"[gpqa] {answered}/{limit} correct={correct} unparsed={unparsed}")
 
     results["gpqa"] = {
         "questions_answered": answered,
@@ -227,16 +320,15 @@ try:
         "stopped_early_for_budget": stopped,
     }
     save()
-    print(
-        f"[gpqa] done: {correct}/{answered} = {results['gpqa']['accuracy']}% unparsed={unparsed} t={el()}s",
-        flush=True,
+    log(
+        f"[gpqa] done: {correct}/{answered} = {results['gpqa']['accuracy']}% unparsed={unparsed}"
     )
 except Exception as exc:  # noqa: BLE001
-    results["gpqa"] = {"error": repr(exc)}
+    results["gpqa"] = {"error": f"{type(exc).__name__}: {exc}"[:800]}
     save()
-    print(f"[gpqa] failed: {exc!r}", flush=True)
+    print(f"[gpqa] failed: {type(exc).__name__}: {str(exc)[:600]}", flush=True)
 
 results["finished_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-results["elapsed_s"] = round(time.time() - T0, 1)
+results["elapsed_s"] = el()
 save()
 print(json.dumps(results, indent=2), flush=True)
