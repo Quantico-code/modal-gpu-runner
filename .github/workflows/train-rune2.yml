@@ -1,4 +1,4 @@
-name: Train Rune 2 (8 x A100) and publish
+name: Train Rune 2 (bf16, 2 x A100) and publish
 
 on:
   workflow_dispatch:
@@ -6,9 +6,9 @@ on:
       timeout-seconds:
         description: "Training time budget: the trainer stops itself after this many seconds"
         required: false
-        default: "2280"
+        default: "2400"
       smoke:
-        description: "Run the 20-step DDP smoke instead of the full training (true/false)"
+        description: "Run a 2-step bf16 smoke instead of the full training (true/false)"
         required: false
         default: "false"
       repo-id:
@@ -37,7 +37,7 @@ jobs:
       - name: Install Modal CLI
         run: pip install modal
 
-      - name: Train Rune 2 on 8 x A100-80GB (DDP)
+      - name: Train Rune 2 in bf16 on 2 x A100-80GB (model parallel)
         run: |
           set -o pipefail
           ARGS="--timeout-seconds ${{ inputs.timeout-seconds }}"

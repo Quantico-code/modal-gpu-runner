@@ -30,16 +30,51 @@ image = (
 )
 
 BASE = "/work/checkpoints/pass1/merged"
-TRAIN_OUT = "/work/checkpoints/pass2"
-OUT = "/work/checkpoints/pass2/merged_bf16"
+TRAIN_OUT = "/work/checkpoints/pass2b"
+OUT = "/work/checkpoints/pass2b/merged_bf16"
+
+MODEL_CARD = """---
+license: apache-2.0
+pipeline_tag: text-generation
+tags:
+- coding
+- offline
+- deep-coding
+---
+
+# Rune 2
+
+**Rune 2** is Quanti AI's most powerful release yet: a 35B-parameter (3.2B
+active) mixture-of-experts model for deep coding, trained in 16-bit (bf16) on
+the 400k-record deep-coding dataset on top of Rune 1.
+
+- **Fast. Smart. Always offline.**
+- Runs in 4-bit on a 24 GB GPU, or in 16-bit (this build) on 80 GB-class
+  accelerators.
+- Trained end-to-end in bf16 -- the base weights are never quantized during
+  training.
+
+## Usage
+
+```python
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+tok = AutoTokenizer.from_pretrained("quantilimited/rune-2")
+model = AutoModelForCausalLM.from_pretrained("quantilimited/rune-2", dtype="auto")
+```
+
+## Licence
+
+Apache-2.0.
+"""
 
 
 @app.function(
     image=image,
     volumes={"/work": volume},
     secrets=[hf_secret],
-    cpu=32,
-    memory=245760,
+    cpu=16,
+    memory=204800,
     timeout=60 * 60 * 3,
     env={"HF_HUB_DISABLE_PROGRESS_BARS": "1", "TOKENIZERS_PARALLELISM": "false"},
 )
@@ -109,7 +144,18 @@ def merge_and_push(adapter_dir: str = "", repo_id: str = "quantilimited/rune-2")
     api = HfApi(token=token)
     create_repo(repo_id, repo_type="model", private=False, exist_ok=True, token=token)
     api.upload_folder(folder_path=str(out), repo_id=repo_id, repo_type="model", token=token)
-    log(f"uploaded to https://huggingface.co/{repo_id}")
+    # The model card is written after the weights so a failed upload never
+    # leaves a repo that looks finished but is empty.
+    card_path = pathlib.Path(out) / "README.md"
+    card_path.write_text(MODEL_CARD, encoding="utf-8")
+    api.upload_file(
+        path_or_fileobj=str(card_path),
+        path_in_repo="README.md",
+        repo_id=repo_id,
+        repo_type="model",
+        token=token,
+    )
+    log(f"uploaded {out} and the model card to https://huggingface.co/{repo_id}")
     return f"uploaded {out} -> {repo_id}"
 
 

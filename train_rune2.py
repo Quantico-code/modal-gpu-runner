@@ -1,12 +1,18 @@
-"""Train Rune 2 on the 400k deep-coding dataset with 8 x A100-80GB (DDP).
+"""Train Rune 2 in 16-bit (bf16) on the 400k deep-coding dataset.
 
-One Modal container holds all eight GPUs; torchrun launches 8 ranks of
-train_qlora.py in DDP.  The run is time-boxed: train_qlora.py stops itself at
---timeout-seconds, saves the checkpoint on the volume, and exits; when the
-function returns the container and all 8 GPUs stop.
+The user wants the model *trained* at bf16, not on a 4-bit quantized base.
+The bf16 base of Rune 1 is ~107 GiB, which cannot fit on a single 80 GB A100,
+so full DDP is impossible: instead ONE process loads the base with
+device_map="auto", which shards it across every GPU in the container (model
+parallel, single data stream).  More GPUs therefore do not add throughput,
+only cost -- so this runs on 2 x A100-80GB, the cheapest configuration that
+fits 107 GiB of weights plus activations and LoRA state.
 
-After that, merge_rune2_cpu.py (CPU only) merges the adapter and pushes to the
-new Hugging Face repo -- no GPU is used for the merge or the upload.
+train_qlora.py stops itself at --timeout-seconds, saves the resumable
+checkpoint (adapter) on the volume, and exits; when the function returns the
+container and both GPUs stop.  After that, merge_rune2_cpu.py (CPU only)
+merges the adapter into the bf16 base and pushes to the new Hugging Face repo
+-- no GPU is used for the merge or the upload.
 """
 
 import subprocess
@@ -25,12 +31,12 @@ image = base_image.add_local_file("runner.py", "/root/runner.py").add_local_file
 app = modal.App("train-rune2")
 
 WORK = "/work"
-OUTPUT_DIR = "/work/checkpoints/pass2"
+OUTPUT_DIR = "/work/checkpoints/pass2b"
 
 
 @app.function(
     image=image,
-    gpu="A100-80GB:4",
+    gpu="A100-80GB:2",
     volumes={WORK: volume},
     secrets=[hf_secret],
     cpu=16,
@@ -50,21 +56,26 @@ OUTPUT_DIR = "/work/checkpoints/pass2"
     },
 )
 def train(
-    timeout_seconds: int = 2280,
+    timeout_seconds: int = 2400,
     save_seconds: int = 600,
     smoke: bool = False,
+    smoke_steps: int = 2,
     epochs: int = 1,
     warmup_ratio: float = 0.001,
 ) -> str:
     t0 = time.time()
+    # Single process (no torchrun): the bf16 base is sharded across both GPUs
+    # by device_map="auto" inside one process.
     cmd = [
-        "torchrun",
-        "--nproc_per_node=4",
-        "--master_addr=127.0.0.1",
-        "--master_port=29500",
+        "python",
         "/root/train_qlora.py",
         "--model", "/work/checkpoints/pass1/merged",
         "--output-dir", OUTPUT_DIR if not smoke else "/work/checkpoints/pass2_smoke",
+        "--backend", "transformers",
+        "--precision", "bf16",
+        # Unpacked rows are single records; with sdpa (no flash-attn in this
+        # image) keep the sequence length at 8192 so attention stays cheap.
+        "--max-seq-len", "8192",
         "--timeout-seconds", str(timeout_seconds),
         "--save-seconds", str(save_seconds),
         "--epochs", str(epochs),
@@ -72,7 +83,7 @@ def train(
         "--stats-workers", "2",
     ]
     if smoke:
-        cmd += ["--smoke", "--smoke-steps", "20", "--smoke-records", "32"]
+        cmd += ["--smoke", "--smoke-steps", str(smoke_steps), "--smoke-records", "32"]
     print("[train_rune2] " + " ".join(cmd), flush=True)
     proc = subprocess.Popen(cmd)
     last_commit = time.time()
@@ -86,7 +97,7 @@ def train(
     elapsed = time.time() - t0
     print(
         f"[train_rune2] exit={proc.returncode} elapsed={elapsed:.0f}s "
-        f"est_cost_usd={elapsed / 60 * 0.388:.2f}",
+        f"est_cost_usd={elapsed / 60 * 0.113:.2f}",
         flush=True,
     )
     return f"exit={proc.returncode} elapsed={elapsed:.0f}s"
@@ -94,8 +105,9 @@ def train(
 
 @app.local_entrypoint()
 def main(
-    timeout_seconds: int = 2280,
+    timeout_seconds: int = 2400,
     save_seconds: int = 600,
     smoke: bool = False,
+    smoke_steps: int = 2,
 ):
-    print(train.remote(timeout_seconds, save_seconds, smoke))
+    print(train.remote(timeout_seconds, save_seconds, smoke, smoke_steps))

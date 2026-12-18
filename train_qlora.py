@@ -611,8 +611,8 @@ def _load_unsloth_model(args: argparse.Namespace):
 
 def _load_transformers_model(args: argparse.Namespace):
     import torch
-    from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
-    from transformers import AutoConfig, AutoModelForCausalLM, BitsAndBytesConfig
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoConfig, AutoModelForCausalLM
 
     try:
         from transformers import AutoModelForImageTextToText
@@ -627,12 +627,6 @@ def _load_transformers_model(args: argparse.Namespace):
         attn_impl = "sdpa"
         print("[warn] flash-attn is not importable; falling back to sdpa attention", flush=True)
 
-    bnb = BitsAndBytesConfig(
-        load_in_4bit=True,
-        bnb_4bit_quant_type="nf4",
-        bnb_4bit_compute_dtype=torch.bfloat16,
-        bnb_4bit_use_double_quant=True,
-    )
     tokenizer = load_fast_tokenizer(args.model)
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
@@ -644,14 +638,29 @@ def _load_transformers_model(args: argparse.Namespace):
     # adapter keys saved by Unsloth).
     model_cls = AutoModelForImageTextToText if hasattr(config, "vision_config") else AutoModelForCausalLM
     load_kwargs: Dict[str, Any] = dict(
-        quantization_config=bnb,
         device_map="auto",
         trust_remote_code=True,
-        torch_dtype=torch.bfloat16,
         attn_implementation=attn_impl,
     )
+    if args.precision == "bf16":
+        # 16-bit training: no quantization.  The BF16 base is ~107 GiB, so
+        # device_map="auto" shards it across every visible GPU (model
+        # parallel, single stream) instead of quantizing it to 4-bit.
+        print("[model] 16-bit (bf16) base, sharded across visible GPUs with device_map=auto", flush=True)
+    else:
+        from peft import prepare_model_for_kbit_training
+        from transformers import BitsAndBytesConfig
+
+        bnb = BitsAndBytesConfig(
+            load_in_4bit=True,
+            bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.bfloat16,
+            bnb_4bit_use_double_quant=True,
+        )
+        load_kwargs["quantization_config"] = bnb
+        load_kwargs["dtype"] = torch.bfloat16
     try:
-        model = model_cls.from_pretrained(args.model, **load_kwargs)
+        model = model_cls.from_pretrained(args.model, dtype=torch.bfloat16, **load_kwargs)
     except (ValueError, TypeError) as exc:
         if attn_impl != "flash_attention_2":
             raise
@@ -662,9 +671,15 @@ def _load_transformers_model(args: argparse.Namespace):
             flush=True,
         )
         load_kwargs["attn_implementation"] = "sdpa"
-        model = model_cls.from_pretrained(args.model, **load_kwargs)
+        model = model_cls.from_pretrained(args.model, dtype=torch.bfloat16, **load_kwargs)
     model.config.use_cache = False
-    model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    if args.precision == "4bit":
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    else:
+        # Gradient checkpointing re-computes activations from the layer inputs;
+        # those inputs must require grad or no gradient reaches the LoRA
+        # adapters on the frozen base.
+        model.enable_input_require_grads()
     lora_kwargs: Dict[str, Any] = dict(
         r=args.lora_r,
         lora_alpha=args.lora_alpha,
@@ -695,12 +710,18 @@ def _load_transformers_model(args: argparse.Namespace):
 def load_training_model(args: argparse.Namespace):
     backend = args.backend
     if backend == "auto":
-        try:
-            import unsloth  # noqa: F401
-
-            backend = "unsloth"
-        except Exception:
+        if args.precision == "bf16":
+            # Unsloth only trains a 4-bit base; bf16 must go through
+            # transformers + PEFT with the base sharded by device_map.
             backend = "transformers"
+            print("[model] --precision bf16: using transformers+peft (Unsloth is 4-bit only)", flush=True)
+        else:
+            try:
+                import unsloth  # noqa: F401
+
+                backend = "unsloth"
+            except Exception:
+                backend = "transformers"
     if backend == "unsloth":
         print(f"[model] loading with Unsloth NF4: {args.model}", flush=True)
         try:
@@ -1375,6 +1396,7 @@ def train_real(args: argparse.Namespace) -> int:
 
     checkpoint_meta = {
         "backend": backend,
+        "precision": args.precision,
         "use_packing": use_packing,
         "steps_per_epoch": steps_per_epoch,
         "max_seq_len": args.max_seq_len,
@@ -1470,6 +1492,7 @@ def train_real(args: argparse.Namespace) -> int:
         "created_at": datetime.now(timezone.utc).isoformat(),
         "mode": "smoke" if args.smoke else "full",
         "backend": backend,
+        "precision": args.precision,
         "packing": use_packing,
         "model": args.model,
         "dataset": args.dataset,
@@ -1866,6 +1889,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--logging-steps", type=int, default=10)
     p.add_argument("--backend", choices=["auto", "unsloth", "transformers"], default="auto")
+    p.add_argument(
+        "--precision",
+        choices=["4bit", "bf16"],
+        default="4bit",
+        help="4bit = NF4 QLoRA base (fits one 80 GB GPU); bf16 = 16-bit base, no quantization, "
+        "sharded across every visible GPU with device_map=auto (model parallel, single stream)",
+    )
     p.add_argument("--offload-layers", default="auto")
     p.add_argument(
         "--merge-method",
