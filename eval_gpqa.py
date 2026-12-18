@@ -18,6 +18,10 @@ import modal
 
 from runner import hf_secret, image as base_image, volume
 
+# runner.py sits next to this file locally, but Modal only mounts the entry
+# module into the container, so add it to the image (last build step).
+image = base_image.add_local_file("runner.py", "/root/runner.py")
+
 app = modal.App("eval-gpqa-thinking")
 
 WORK = "/work"
@@ -75,7 +79,7 @@ def _extract_letter(reply: str):
 
 
 @app.function(
-    image=base_image,
+    image=image,
     gpu="A100-80GB",
     volumes={WORK: volume},
     secrets=[hf_secret],
