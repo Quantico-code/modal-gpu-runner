@@ -148,9 +148,14 @@ def run_script(
     # the script saved, since uncommitted volume writes vanish with the
     # container.
     proc = subprocess.Popen(cmd, cwd=str(WORK), env=env)
+    last_commit = time.time()
     while proc.poll() is None:
-        time.sleep(600)
-        volume.commit()
+        # Poll often so a crashed script frees the GPU straight away, and only
+        # commit the volume every 600 s.
+        time.sleep(5)
+        if time.time() - last_commit >= 600:
+            volume.commit()
+            last_commit = time.time()
     proc.wait()
     volume.commit()
 

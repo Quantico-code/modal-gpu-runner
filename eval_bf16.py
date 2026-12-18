@@ -36,6 +36,7 @@ import zlib
 # Quiet the log: 33 shards of tqdm bars flood the workflow log and trip the
 # runner's output rate limit, which then drops the lines that matter.
 os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
+os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 
 import torch
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
@@ -133,29 +134,40 @@ try:
         bnb_4bit_quant_type="nf4",
         bnb_4bit_compute_dtype=torch.bfloat16,
         bnb_4bit_use_double_quant=True,
+        # Required to put any module on the CPU next to a 4-bit GPU load.
+        llm_int8_enable_fp32_cpu_offload=True,
     )
-    load_kwargs = dict(
+    # What actually eats the 80 GB: bitsandbytes only quantizes nn.Linear, and
+    # both the MoE experts (experts.gate_up_proj / down_proj, ~64 GB in bf16)
+    # and layer 1's n-gram (engram) table (~41 GB in bf16) are bare weights.
+    # The n-gram table is only an embedding lookup, so keep it in host RAM and
+    # let the rest of the model sit on the GPU.
+    ngram_modules: list[str] = []
+    try:
+        from accelerate import init_empty_weights
+
+        with init_empty_weights():
+            skeleton = model_cls._from_config(config)
+        for name, _ in skeleton.named_modules():
+            if "ngram" in name.lower() and not any(
+                name.startswith(top + ".") for top in ngram_modules
+            ):
+                ngram_modules.append(name)
+        del skeleton
+    except Exception as exc:  # noqa: BLE001
+        print(f"[load] could not inspect the module tree ({type(exc).__name__}: {exc})", flush=True)
+        ngram_modules = ["model.language_model.layers.1.ple.ple_embedding.ngram_embedding"]
+    device_map: dict = {name: "cpu" for name in ngram_modules}
+    device_map[""] = 0
+    log(f"[load] n-gram modules kept on the CPU: {ngram_modules or '(none found)'}")
+
+    model = model_cls.from_pretrained(
+        MODEL_PATH,
         quantization_config=bnb,
+        device_map=device_map,
         trust_remote_code=True,
         dtype=torch.bfloat16,
     )
-    # The 16-bit merge is ~114 GB while the 4-bit load is ~60 GB (the n-gram
-    # table stays in bf16); device_map="auto" estimates the footprint from the
-    # bf16 weights, decides the model does not fit the 80 GB A100, and then
-    # refuses to offload. Pin everything to the one GPU instead, and only fall
-    # back to CPU offload if the 4-bit weights really do not fit.
-    try:
-        model = model_cls.from_pretrained(MODEL_PATH, device_map={"": 0}, **load_kwargs)
-    except ValueError as exc:
-        if "dispatched on the CPU" not in str(exc) and "enough GPU RAM" not in str(exc):
-            raise
-        log(f"[load] 4-bit weights did not fit the GPU ({str(exc)[:160]}); retrying with CPU offload")
-        model = model_cls.from_pretrained(
-            MODEL_PATH,
-            device_map="auto",
-            llm_int8_enable_fp32_cpu_offload=True,
-            **load_kwargs,
-        )
     model.eval()
     results["load"] = {
         "class": model_cls.__name__,
