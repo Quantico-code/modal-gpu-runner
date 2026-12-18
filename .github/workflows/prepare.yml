@@ -1,0 +1,41 @@
+name: Prepare the Rune 1 workspace
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Modal CLI
+        run: pip install modal
+
+      - name: Download the weights and dataset to the volume (CPU only)
+        run: |
+          set -o pipefail
+          modal run prepare_volume.py 2>&1 | tee prepare.log
+
+      - name: List the volume
+        if: always()
+        run: |
+          modal volume ls runner-work || true
+          modal volume ls runner-work checkpoints/pass1/merged || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prepare-log
+          path: prepare.log
