@@ -139,35 +139,45 @@ try:
     )
     # What actually eats the 80 GB: bitsandbytes only quantizes nn.Linear, and
     # both the MoE experts (experts.gate_up_proj / down_proj, ~64 GB in bf16)
-    # and layer 1's n-gram (engram) table (~41 GB in bf16) are bare weights.
-    # The n-gram table is only an embedding lookup, so keep it in host RAM and
-    # let the rest of the model sit on the GPU.
-    ngram_modules: list[str] = []
+    # and layer 1's n-gram (engram) table (~41 GB in bf16, 128 shards
+    # concatenated into one Embedding) are bare weights. The n-gram table is
+    # only an embedding lookup, so keep it in host RAM and let the rest of the
+    # model sit on the GPU.
+    ngram_module = "model.language_model.layers.1.ple.ple_embedding.ngram_embedding"
+    device_map = {ngram_module: "cpu", "": 0}
+    log(f"[load] n-gram module kept on the CPU: {ngram_module}")
+
+    # accelerate's dispatch_model reads a "cpu" entry as an offload: it moves the
+    # module's weights back onto the main GPU for every forward, and 38 GiB of
+    # table next to 60 GiB of experts does not fit. Run the module on the CPU
+    # instead, with only its inputs and outputs crossing the bus.
+    import transformers.integrations.accelerate as tf_accelerate
+    from accelerate.hooks import AlignDevicesHook, add_hook_to_module
+
+    orig_dispatch = tf_accelerate.dispatch_model
+
+    def dispatch_pin_cpu(model, device_map=None, **kwargs):
+        device_map = dict(device_map or {})
+        for name, device in device_map.items():
+            if device == "cpu" and name:
+                add_hook_to_module(
+                    model.get_submodule(name),
+                    AlignDevicesHook(execution_device=torch.device("cpu"), io_same_device=True),
+                )
+        model.hf_device_map = device_map
+        return model
+
+    tf_accelerate.dispatch_model = dispatch_pin_cpu
     try:
-        from accelerate import init_empty_weights
-
-        with init_empty_weights():
-            skeleton = model_cls._from_config(config)
-        for name, _ in skeleton.named_modules():
-            if "ngram" in name.lower() and not any(
-                name.startswith(top + ".") for top in ngram_modules
-            ):
-                ngram_modules.append(name)
-        del skeleton
-    except Exception as exc:  # noqa: BLE001
-        print(f"[load] could not inspect the module tree ({type(exc).__name__}: {exc})", flush=True)
-        ngram_modules = ["model.language_model.layers.1.ple.ple_embedding.ngram_embedding"]
-    device_map: dict = {name: "cpu" for name in ngram_modules}
-    device_map[""] = 0
-    log(f"[load] n-gram modules kept on the CPU: {ngram_modules or '(none found)'}")
-
-    model = model_cls.from_pretrained(
-        MODEL_PATH,
-        quantization_config=bnb,
-        device_map=device_map,
-        trust_remote_code=True,
-        dtype=torch.bfloat16,
-    )
+        model = model_cls.from_pretrained(
+            MODEL_PATH,
+            quantization_config=bnb,
+            device_map=device_map,
+            trust_remote_code=True,
+            dtype=torch.bfloat16,
+        )
+    finally:
+        tf_accelerate.dispatch_model = orig_dispatch
     model.eval()
     results["load"] = {
         "class": model_cls.__name__,
