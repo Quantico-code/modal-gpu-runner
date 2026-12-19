@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanti Frontier — Advancing open intelligence</title>
+<meta name="description" content="Quanti Frontier is Quanti AI's open-weight foundation-model research initiative: long-term research into reasoning, agentic intelligence, software engineering and efficient architectures, released in public.">
+<meta name="theme-color" content="#050a26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quanti AI">
+<meta property="og:title" content="Quanti Frontier — Advancing open intelligence">
+<meta property="og:description" content="Quanti AI's open-weight foundation-model research initiative. Long-term research into reasoning, agentic systems, software engineering and efficient architectures — published in public.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Quantico-code/modal-gpu-runner/main/brand/logo.png">
+<meta property="og:url" content="https://quantico-code.github.io/quanti-ai/frontier.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Quanti AI home">
+    <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+    <span class="brand-name">Quanti AI</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main">
+    <a href="products.html">Products <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="crystal.html">Crystal <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="models.html">Models <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="frontier.html" aria-current="page">Frontier <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="explication.html">Explication <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="pagevo.html">PageVo <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="about.html">About <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a class="nav-cta" href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <!-- ============ 1. hero ============ -->
+
+  <section class="page-hero fr-hero">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <div class="wrap">
+      <a class="announce hero-rise" href="#roadmap"><b>Research programme</b> — Stage 1 under way <span class="arr" aria-hidden="true">→</span></a>
+      <span class="eyebrow hero-rise" style="--i:0"><i></i>Quanti AI · open-weight foundation-model research</span>
+      <h1 class="hero-rise" style="--i:1">Quanti Frontier.<br><span class="grad-text">Advancing open intelligence.</span></h1>
+      <p class="lede hero-rise" style="--i:2">A long-term research initiative working towards foundation models that can compete at the frontier — in reasoning, coding, mathematics and agentic work — and releasing what we learn in public: weights, implementations, evaluations and reports.</p>
+      <div class="btn-row hero-rise" style="--i:3">
+        <a class="btn btn-primary" href="#priorities">Explore the research
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </a>
+        <a class="btn" href="#collaborate">Research enquiries</a>
+      </div>
+      <div class="chips hero-rise" style="--i:4">
+        <span class="chip hot">Research initiative</span>
+        <span class="chip">Open weights</span>
+        <span class="chip">Long-term</span>
+        <span class="chip">Built in public</span>
+      </div>
+      <dl class="fr-status hero-rise" style="--i:5">
+        <div><dt>Status</dt><dd>Stage 1 — Research Foundation, under way</dd></div>
+        <div><dt>First published systems</dt><dd>Rune 1 and Rune 2, open weights on Hugging Face</dd></div>
+        <div><dt>Compute today</dt><dd>Small-scale experimentation on A100-80GB accelerators</dd></div>
+        <div><dt>Long-term compute objective</dt><dd>Large multi-node clusters — planned, not yet available</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ 2. mission ============ -->
+
+  <section class="section" id="mission">
+    <div class="wrap">
+      <div class="panel reveal">
+        <div class="split">
+          <div>
+            <span class="eyebrow"><i></i>Mission</span>
+            <h2 style="margin:12px 0 12px">Frontier-level AI should not be proprietary-only.</h2>
+            <p>The most capable AI systems today are closed. Quanti Frontier exists to close that gap from the open side of the field: to understand what makes frontier models work, to reproduce and extend those techniques on open-weight foundations, and to publish the results so anyone can inspect, run and build on them.</p>
+            <p>This is a research programme, not a product launch. We state our objectives plainly, including the ones we have not reached yet.</p>
+          </div>
+          <div>
+            <h3 style="margin-bottom:12px">Research philosophy</h3>
+            <ul class="ticks">
+              <li><b>Open by default.</b> Weights, code and evaluations are published when licensing, dataset rights and safety allow.</li>
+              <li><b>Honest about scope.</b> Planned work is labelled planned; finished work is labelled finished. No borrowed credibility.</li>
+              <li><b>Built on published science.</b> We start from the open literature and open-weight foundations, not from secrecy.</li>
+              <li><b>Measured, not claimed.</b> Systems are evaluated against public benchmarks before any capability statement is made.</li>
+              <li><b>Small first.</b> Ideas are validated at small scale before compute is spent at large scale.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. research priorities ============ -->
+
+  <section class="section" id="priorities">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Research priorities</span>
+        <h2>Six areas, one programme.</h2>
+        <p>These priorities set the direction of Quanti Frontier's research. They are areas of investigation, not claims of achievement.</p>
+      </div>
+      <div class="grid grid-3">
+
+        <article class="card reveal" style="--d:.02s">
+          <span class="fr-num">01</span>
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="3"/><path d="M12 7v12M6.5 11h.01M6.5 15h.01M17.5 11h.01M17.5 15h.01M8 3h8"/></svg></span>
+          <h3>Foundation model development</h3>
+          <p>Research and development of increasingly capable general-purpose foundation models — what to pretrain on, how to scale, and how to keep quality rising across a whole model rather than a single benchmark.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.06s">
+          <span class="fr-num">02</span>
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6a3 3 0 0 1 3 3v4l2 2-2 2v4a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-4l-2-2 2-2V6a3 3 0 0 1 3-3z"/><path d="M9.5 9.5h5M9.5 14.5h5"/></svg></span>
+          <h3>Advanced reasoning</h3>
+          <p>Multi-step reasoning, problem-solving and mathematical capability — and just as importantly, reliability: knowing when an answer chain is wrong, and making failures rarer and cheaper to catch.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.1s">
+          <span class="fr-num">03</span>
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6.5" r="2.5"/><path d="M12 9v5m0 0l-4 6m4-6l4 6M6.5 12h11"/></svg></span>
+          <h3>Agentic intelligence</h3>
+          <p>Models that use tools, interact with real software and complete multi-step tasks with limited supervision — operating inside clearly defined permissions, with auditable actions and safe failure modes.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.02s">
+          <span class="fr-num">04</span>
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13 5l-3 14"/></svg></span>
+          <h3>Software engineering</h3>
+          <p>Coding models that understand large codebases: navigation across many files, debugging from real failure traces, planning changes and implementing them without breaking what already works.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.06s">
+          <span class="fr-num">05</span>
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.5"/></svg></span>
+          <h3>Efficient intelligence</h3>
+          <p>Capability per unit of compute: Mixture-of-Experts routing, recurrent computation, efficient attention and training-methodology work that makes strong models affordable to train and run.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.1s">
+          <span class="fr-num">06</span>
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v14m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+          <h3>Open research</h3>
+          <p>Publishing model weights, training implementations, technical reports, evaluation results and the surrounding materials — so results can be checked, reproduced and extended by others.</p>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. foundation-model research ============ -->
+
+  <section class="section" id="foundation">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Foundation-model research</span>
+        <h2>From an open base to a stronger model.</h2>
+        <p>The programme's core method: take a strong open-weight foundation, understand it deeply, and improve it through a sequence of well-understood training stages. Every stage below is a research direction to be investigated — not a completed step.</p>
+      </div>
+      <div class="panel reveal fr-diagram">
+        <svg class="fr-flow" viewBox="0 0 968 176" role="img" aria-label="Planned post-training pipeline: open-weight base, continued pretraining, supervised fine-tuning, reasoning post-training, tool-use training, evaluation, then open release. The evaluation stage loops back to earlier stages.">
+          <defs>
+            <linearGradient id="frg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#1fe8c6"/><stop offset="1" stop-color="#2f6ff6"/>
+            </linearGradient>
+          </defs>
+          <g class="fr-node">
+            <rect x="6" y="58" width="128" height="60" rx="14"/><text x="70" y="83">Open-weight</text><text x="70" y="101">base</text>
+          </g>
+          <g class="fr-node">
+            <rect x="164" y="58" width="128" height="60" rx="14"/><text x="228" y="83">Continued</text><text x="228" y="101">pretraining</text>
+          </g>
+          <g class="fr-node">
+            <rect x="322" y="58" width="118" height="60" rx="14"/><text x="381" y="83">Supervised</text><text x="381" y="101">fine-tuning</text>
+          </g>
+          <g class="fr-node">
+            <rect x="470" y="58" width="128" height="60" rx="14"/><text x="534" y="83">Reasoning</text><text x="534" y="101">post-training</text>
+          </g>
+          <g class="fr-node">
+            <rect x="628" y="58" width="122" height="60" rx="14"/><text x="689" y="83">Tool-use</text><text x="689" y="101">training</text>
+          </g>
+          <g class="fr-node fr-node-out">
+            <rect x="780" y="58" width="122" height="60" rx="14"/><text x="841" y="83">Evaluation &amp;</text><text x="841" y="101">open release</text>
+          </g>
+          <g class="fr-link">
+            <path d="M138 88h20"/><path d="M296 88h20"/><path d="M444 88h20"/><path d="M602 88h20"/><path d="M754 88h20"/>
+          </g>
+          <path class="fr-loop" d="M841 124c0 30-90 34-390 34S80 138 70 124"/>
+          <text x="455" y="172">evaluation feeds back into data, training recipes and model selection</text>
+        </svg>
+        <p class="fr-cap">Planned pipeline — an illustration of the research direction, not a record of completed work. Each arrow is a full engineering and research effort in its own right.</p>
+      </div>
+      <div class="grid grid-3" style="margin-top:16px">
+        <article class="card reveal" style="--d:.02s">
+          <h3>What we look for in a base</h3>
+          <p>Architecture quality, training scale, permissive licensing, community tooling and published evaluation practice. A base model's licence and availability decide what research is legally and practically possible on top of it.</p>
+        </article>
+        <article class="card reveal" style="--d:.06s">
+          <h3>What changes at each stage</h3>
+          <p>Data mix and quality; objective and curriculum; sequence length and context handling; and the evaluation harness that decides whether a stage actually made the model better.</p>
+        </article>
+        <article class="card reveal" style="--d:.1s">
+          <h3>How progress is judged</h3>
+          <p>Public benchmarks before public claims. Capability statements wait on reproduced evaluation results — including on tasks the training data did not contain.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. architecture & efficiency ============ -->
+
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Architecture &amp; efficiency research</span>
+        <h2>More capability per FLOP.</h2>
+        <p>The most interesting frontier today is efficiency: how much useful intelligence a training run and an inference pass can deliver per unit of compute. This is where smaller teams can compete — by being smarter with hardware rather than simply larger.</p>
+      </div>
+      <div class="split">
+        <div class="panel reveal fr-diagram">
+          <svg class="fr-flow" viewBox="0 0 720 330" role="img" aria-label="Stylised architecture research diagram: tokens flow through efficient attention, a recurrent depth loop and a sparse Mixture-of-Experts layer with a router selecting among many experts.">
+            <g class="fr-node">
+              <rect x="30" y="24" width="200" height="46" rx="12"/><text x="130" y="52">Tokens in</text>
+            </g>
+            <g class="fr-node">
+              <rect x="60" y="98" width="200" height="46" rx="12"/><text x="160" y="126">Efficient attention</text>
+            </g>
+            <g class="fr-node">
+              <rect x="60" y="172" width="200" height="46" rx="12"/><text x="160" y="200">Recurrent depth</text>
+            </g>
+            <g class="fr-node fr-node-out">
+              <rect x="60" y="246" width="200" height="46" rx="12"/><text x="160" y="274">LM head</text>
+            </g>
+            <g class="fr-link"><path d="M130 74v18M130 148v18M130 222v18"/></g>
+            <g class="fr-node fr-node-hi">
+              <rect x="380" y="98" width="290" height="120" rx="16"/><text x="525" y="126">Sparse Mixture-of-Experts layer</text>
+              <rect x="404" y="142" width="110" height="34" rx="9"/><text x="459" y="164">expert 1</text>
+              <rect x="524" y="142" width="110" height="34" rx="9"/><text x="579" y="164">expert 2</text>
+              <rect x="404" y="182" width="110" height="34" rx="9"/><text x="459" y="204">expert n</text>
+              <rect x="524" y="182" width="110" height="34" rx="9"/><text x="579" y="204">router</text>
+            </g>
+            <g class="fr-link"><path d="M264 121h110M474 246v-24"/></g>
+            <text x="525" y="250" class="fr-mono">only the routed experts run per token</text>
+            <text x="160" y="318" class="fr-mono">directions under investigation, not implemented claims</text>
+          </svg>
+        </div>
+        <div>
+          <div class="panel reveal" style="margin-bottom:16px">
+            <h3 style="margin-bottom:10px">Mixture-of-Experts</h3>
+            <p>Quanti AI's existing Rune models are sparse MoE systems — 35B total parameters with 3.2B active per token — so this is the architecture the programme knows best. Research directions include routing stability, expert specialisation, load balancing without auxiliary-loss hacks, and fine-grained expert granularity.</p>
+          </div>
+          <div class="panel reveal" style="margin-bottom:16px">
+            <h3 style="margin-bottom:10px">Recurrent computation</h3>
+            <p>Depth that loops instead of stacks: reusing a smaller block more times, trading wall-clock width for adaptive per-token compute. Interesting for capability-per-parameter, and hard to get right — which is exactly why it is worth investigating.</p>
+          </div>
+          <div class="panel reveal">
+            <h3 style="margin-bottom:10px">Efficient attention &amp; long context</h3>
+            <p>Attention mechanisms and memory hierarchies that keep long-context quality while taming quadratic cost — including hybrid attention patterns, linear-attention hybrids and context-compression approaches.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. reasoning & agentic ============ -->
+
+  <section class="section" id="reasoning">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Reasoning &amp; agentic intelligence</span>
+        <h2>Where the next jump in capability lives.</h2>
+        <p>The gap between "answers questions" and "does the work" is reasoning that survives contact with real systems. Closing it is the hardest part of the programme and the part most worth doing.</p>
+      </div>
+      <div class="grid">
+        <article class="card reveal" style="--d:.02s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/><circle cx="19" cy="5" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></span>
+          <h3>Reasoning post-training</h3>
+          <p>Training models to think in verifiable structure: decomposition, self-checking, backtracking and calibrated uncertainty. Research directions include process supervision, verifier-guided search and reward signals that do not reward confident guessing.</p>
+          <div class="meta"><span class="chip">Mathematics</span><span class="chip">Multi-step</span><span class="chip">Reliability</span></div>
+        </article>
+        <article class="card reveal" style="--d:.08s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="15" rx="2.5"/><path d="M2.5 9h19M7 13.5l2 2 4-4M14.5 15.5h4"/></svg></span>
+          <h3>Tool use &amp; agents</h3>
+          <p>Training for genuine software interaction: running code, reading its failures, calling APIs, editing files and recovering from mistakes — inside explicit permission boundaries, with every action logged and reversible where possible.</p>
+          <div class="meta"><span class="chip">Sandboxed</span><span class="chip">Auditable</span><span class="chip">Bounded</span></div>
+        </article>
+        <article class="card reveal" style="--d:.14s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5L8 21H3v-5z"/><path d="M12.5 6.5l5 5"/></svg></span>
+          <h3>Software engineering</h3>
+          <p>Long-horizon coding: holding a whole repository in mind, planning multi-file changes, and measuring success by whether tests pass — not by whether the diff looks plausible.</p>
+          <div class="meta"><span class="chip">Large codebases</span><span class="chip">Debugging</span><span class="chip">Planning</span></div>
+        </article>
+        <article class="card reveal" style="--d:.2s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5m0 14h16"/><path d="M7 15l4-6 3 3 4-7"/></svg></span>
+          <h3>Evaluation first</h3>
+          <p>Before training for a capability, build the measurement for it. Evaluation suites — including held-out tasks and agentic environments — are treated as first-class research outputs, published alongside everything else.</p>
+          <div class="meta"><span class="chip">Public suites</span><span class="chip">Held-out</span><span class="chip">Reproducible</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. infrastructure ============ -->
+
+  <section class="section" id="infrastructure">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Research infrastructure</span>
+        <h2>Ambitions, stated as ambitions.</h2>
+        <p>Frontier research is compute-bound. The programme starts where it can start — small, cheap, careful experiments — and works towards the infrastructure serious training runs need. Nothing in the right-hand column exists today.</p>
+      </div>
+      <div class="split">
+        <div class="panel reveal">
+          <span class="eyebrow"><i></i>Today</span>
+          <h3 style="margin:12px 0 12px">Small-scale experimentation</h3>
+          <ul class="ticks">
+            <li>On-demand A100-80GB accelerators, rented per run.</li>
+            <li>Single-node training and evaluation pipelines.</li>
+            <li>Time-boxed runs with automatic checkpointing — as used for Rune 2's training.</li>
+            <li>Public open-weight models and an open dataset already published on Hugging Face.</li>
+          </ul>
+          <p class="small" style="margin-top:14px">This is real but modest capacity, and the programme treats it that way: prove ideas small, then scale what survives.</p>
+        </div>
+        <div class="panel reveal fr-scope">
+          <span class="eyebrow"><i></i>Long-term objective · not currently available</span>
+          <h3 style="margin:12px 0 12px">Large-scale training infrastructure</h3>
+          <ul class="ticks">
+            <li>Large multi-GPU clusters on the order of <b>256+ GPUs</b>, as a long-term infrastructure objective.</li>
+            <li>Next-generation accelerators such as NVIDIA H200 and B200 classes.</li>
+            <li>Multi-node distributed training with high-bandwidth interconnects.</li>
+            <li>Large-scale, automated model evaluation infrastructure.</li>
+            <li>High-performance data pipelines: ingestion, deduplication, filtering and curriculum tooling.</li>
+          </ul>
+          <p class="small" style="margin-top:14px">Stated as an objective only. There are no GPU allocations, cloud partnerships, funding agreements or hardware purchases to announce — and this page will say so until there are.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8. open-source commitment ============ -->
+
+  <section class="section" id="open">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Open research</span>
+        <h2>Publishing is the point.</h2>
+        <p>Quanti AI already publishes open-weight models on Hugging Face under permissive licences. Quanti Frontier extends that practice from products to research.</p>
+      </div>
+      <div class="split">
+        <div>
+          <ul class="ticks reveal">
+            <li><b>Open-weight models</b> — released on Hugging Face, as Rune 1 and Rune 2 already are.</li>
+            <li><b>Public training implementations</b> — the code that produced a result, where rights allow.</li>
+            <li><b>Technical documentation</b> — what was tried, what worked, what did not.</li>
+            <li><b>Evaluation results</b> — full result tables and harnesses, not selected highlights.</li>
+            <li><b>Research reports</b> — written up so others can reproduce and extend the work.</li>
+            <li><b>Reproducibility resources</b> — configs, seeds and scripts sufficient to re-run key results.</li>
+          </ul>
+          <p class="small reveal" style="margin-top:16px">All releases are subject to applicable licences, dataset rights and safety considerations. Openness is the default, not an unconditional promise: some datasets or third-party components may carry restrictions, and safety review comes before publication.</p>
+        </div>
+        <div class="panel reveal">
+          <span class="eyebrow"><i></i>Already in public</span>
+          <h3 style="margin:12px 0 12px">What Quanti AI has published so far</h3>
+          <ul class="ticks">
+            <li>Rune 1 — open weights, Apache-2.0, on Hugging Face.</li>
+            <li>Rune 2 — open weights, Apache-2.0, trained in full 16-bit bf16.</li>
+            <li>A 400k-record deep-coding dataset published as an open HF dataset.</li>
+            <li>The Quanti Tools suite, built and shipped in public.</li>
+          </ul>
+          <div class="btn-row" style="margin-top:18px">
+            <a class="btn btn-sm" href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a>
+            <a class="btn btn-sm" href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9. ecosystem ============ -->
+
+  <section class="section" id="ecosystem">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Within Quanti AI</span>
+        <h2>Research serves the products — and keeps its own name.</h2>
+        <p>Quanti Frontier is a research initiative inside Quanti AI. It is not a rebrand of the products, and it does not claim credit for them.</p>
+      </div>
+      <div class="panel reveal">
+        <div class="split">
+          <div>
+            <h3 style="margin-bottom:10px">How the relationship works</h3>
+            <ul class="ticks">
+              <li><b>Products keep their identities.</b> Rune, Crystal, Paragraph, Xenon, Explication, PageVo, Orbit and the other projects each have their own purpose, team of one, and roadmap.</li>
+              <li><b>Research may flow in.</b> Techniques from Quanti Frontier — better training recipes, evaluation practice, efficiency work — may contribute to future versions of Quanti AI products.</li>
+              <li><b>Products feed research back.</b> Real usage exposes real failure modes, which become research questions and evaluation targets.</li>
+              <li><b>No borrowed achievements.</b> Product milestones are product milestones; research milestones are research milestones. This page will not blur the two.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin-bottom:10px">The Quanti AI ecosystem</h3>
+            <div class="fr-tags">
+              <a class="chip" href="models.html">Rune</a>
+              <a class="chip" href="crystal.html">Crystal</a>
+              <a class="chip" href="models.html">Paragraph</a>
+              <a class="chip" href="models.html">Xenon-1</a>
+              <a class="chip" href="explication.html">Explication</a>
+              <a class="chip" href="pagevo.html">PageVo</a>
+              <a class="chip" href="products.html">Orbit</a>
+              <a class="chip" href="products.html">Chalk</a>
+              <a class="chip" href="products.html">Overlap</a>
+              <a class="chip" href="products.html">Quanti Tools</a>
+              <span class="chip chip hot">Quanti Frontier · research</span>
+            </div>
+            <p class="small" style="margin-top:14px">Every link above goes to the product's own page. Frontier research is one part of the picture, not the whole of it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 10. roadmap ============ -->
+
+  <section class="section" id="roadmap">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Research roadmap</span>
+        <h2>Five stages. One finished.</h2>
+        <p>Stages are sequential in ambition but overlap in practice. Status labels are kept current: nothing here is marked done that is not done.</p>
+      </div>
+      <ul class="timeline reveal">
+        <li>
+          <span class="when">Stage 1 · <span class="fr-badge fr-badge-live">Under way</span></span>
+          <b>Research Foundation</b>
+          <span class="body">Establish research objectives; evaluate existing open-weight foundation models; stand up the initial experimentation infrastructure. <b>Shipped so far:</b> open-weight Rune 1 and Rune 2 models published on Hugging Face, an open 400k-record deep-coding dataset, and a repeatable single-node training and evaluation pipeline used for Rune 2.</span>
+        </li>
+        <li>
+          <span class="when">Stage 2 · <span class="fr-badge">Planned</span></span>
+          <b>Architecture &amp; Training Research</b>
+          <span class="body">Systematic investigation of model architectures, continued pretraining, reasoning-oriented training and compute efficiency. Small-scale controlled experiments with public evaluation harnesses.</span>
+        </li>
+        <li>
+          <span class="when">Stage 2 · <span class="fr-badge">Planned</span></span>
+          <b>Tool-Use &amp; Agentic Research</b>
+          <span class="body">Training and evaluating models that operate software: tool-use curricula, sandboxed agent environments and agentic evaluation suites, with published results.</span>
+        </li>
+        <li>
+          <span class="when">Stage 3 · <span class="fr-badge">Planned</span></span>
+          <b>Advanced Model Development</b>
+          <span class="body">Progress towards increasingly capable foundation models and more sophisticated agentic systems, building on validated Stage 2 results at larger (but still accessible) training scale.</span>
+        </li>
+        <li>
+          <span class="when">Stage 4 · <span class="fr-badge">Planned</span></span>
+          <b>Frontier Research</b>
+          <span class="body">Large-scale training, advanced reasoning and work towards general-purpose capabilities competitive with leading proprietary systems — contingent on the infrastructure objective above.</span>
+        </li>
+        <li>
+          <span class="when">Stage 5 · <span class="fr-badge">Planned</span></span>
+          <b>Open Release</b>
+          <span class="body">Publish appropriate model weights, training code, technical reports and evaluation results for each significant system, subject to licences, dataset rights and safety review.</span>
+        </li>
+      </ul>
+      <p class="small reveal" style="margin-top:16px">Timeline note: Quanti Frontier is a long-term programme run by a small team. Dates are deliberately not attached to stages — status labels are updated as reality changes, not as a schedule demands.</p>
+    </div>
+  </section>
+
+  <!-- ============ 11. collaborate ============ -->
+
+  <section class="section" id="collaborate">
+    <div class="wrap">
+      <div class="panel featured-card reveal">
+        <div class="split">
+          <div>
+            <span class="eyebrow"><i></i>Collaboration &amp; research enquiries</span>
+            <h2 style="margin:12px 0 12px">Work with Quanti Frontier.</h2>
+            <p>The programme is open to conversations with researchers, students, maintainers of open-weight foundations, cloud and infrastructure providers, and evaluators of grant applications. Enquiries reach Lucas Owen, founder of Quanti AI, directly.</p>
+            <p class="small">Useful things to include: the question or capability you care about, the compute or data you could contribute, and any licence constraints that shape what a collaboration could release.</p>
+            <div class="btn-row" style="margin-top:18px">
+              <a class="btn btn-primary" href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Enquire via Product Hunt</a>
+              <a class="btn" href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub · Quantico-code</a>
+            </div>
+            <p class="small" style="margin-top:14px">These are the established public channels for Quanti AI. No separate research mailbox exists yet; enquiries there reach the same person.</p>
+          </div>
+          <div>
+            <h3 style="margin-bottom:10px">What collaborations could look like</h3>
+            <ul class="ticks">
+              <li>Donated or discounted accelerator time for Stage 2 experiments, with results published and credited.</li>
+              <li>Evaluation partnerships: independent parties running Quanti Frontier's public harnesses on their own conditions.</li>
+              <li>Joint work on efficiency or agentic benchmarks with academic or industry groups.</li>
+              <li>Student and independent-researcher projects scoped to fit a small team.</li>
+            </ul>
+            <p class="small" style="margin-top:14px">Collaborations are described on this page once they actually exist — not before.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Quanti AI home">
+          <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="brand-name">Quanti AI</span>
+        </a>
+        <p>Open AI and the tools that put it to work — built by Lucas Owen. Quanti Frontier is its open-weight research initiative.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="products.html">Product Hunt</a></li>
+            <li><a href="crystal.html">Crystal</a></li>
+            <li><a href="models.html">Models</a></li>
+            <li><a href="frontier.html">Frontier</a></li>
+            <li><a href="explication.html">Explication</a></li>
+            <li><a href="pagevo.html">PageVo</a></li>
+            <li><a href="about.html">Lucas Owen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Elsewhere</h3>
+          <ul>
+            <li><a href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a></li>
+            <li><a href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a></li>
+            <li><a href="https://quantico-code.github.io/quanti-tools/" target="_blank" rel="noopener">Quanti Tools</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Quanti AI. Built by Lucas Owen.</span>
+      <span>Quanti Frontier · Stage 1 under way.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
