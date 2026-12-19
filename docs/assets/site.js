@@ -360,6 +360,79 @@
     updateMotion();
   }
 
+  /* ---------- star fly-by: the Quanti logo streaks across and lights the hero up ---------- */
+
+  const starFlyby = (hero) => {
+    const items = Array.from(hero.querySelectorAll('.hero-rise'));
+    if (!items.length) return;
+    items.forEach((el) => {
+      el.classList.remove('hero-rise');
+      el.style.removeProperty('--i');
+      el.classList.add('star-reveal');
+    });
+
+    const fly = document.createElement('div');
+    fly.className = 'star-fly';
+    fly.setAttribute('aria-hidden', 'true');
+    const trail = document.createElement('span');
+    trail.className = 'trail';
+    const head = document.createElement('span');
+    head.className = 'head';
+    const headImg = document.createElement('img');
+    headImg.src = 'assets/logo.png';
+    headImg.alt = '';
+    head.appendChild(headImg);
+    const burst = document.createElement('span');
+    burst.className = 'burst';
+    fly.appendChild(trail);
+    fly.appendChild(head);
+    fly.appendChild(burst);
+    hero.appendChild(fly);
+
+    const r = hero.getBoundingClientRect();
+    const x0 = -90, y0 = r.height * 0.08;
+    const x1 = r.width + 90, y1 = r.height * 0.62;
+    const dx = x1 - x0, dy = y1 - y0;
+    trail.style.transform = `rotate(${Math.atan2(dy, dx) * 180 / Math.PI}deg)`;
+
+    const midX = (x0 + x1) / 2, midY = (y0 + y1) / 2 - r.height * 0.16;
+    const flight = fly.animate(
+      [
+        { transform: `translate(${x0}px, ${y0}px) scale(1)`, opacity: 0, offset: 0 },
+        { transform: `translate(${x0 + dx * 0.08}px, ${y0 + dy * 0.08}px) scale(1.15)`, opacity: 1, offset: 0.1 },
+        { transform: `translate(${midX}px, ${midY}px) scale(1.05)`, opacity: 1, offset: 0.52 },
+        { transform: `translate(${x1}px, ${y1}px) scale(1.25)`, opacity: 1, offset: 0.92 },
+        { transform: `translate(${x1 + 60}px, ${y1 + dy * 0.05}px) scale(.6)`, opacity: 0, offset: 1 },
+      ],
+      { duration: 1700, easing: 'cubic-bezier(.3,.6,.35,1)' }
+    );
+
+    const settle = 420 + items.length * 210;
+    items.forEach((el, i) => {
+      window.setTimeout(() => el.classList.add('lit'), 460 + i * 210);
+    });
+
+    flight.onfinish = () => {
+      burst.animate(
+        [
+          { opacity: 0.9, transform: 'scale(.2)' },
+          { opacity: 0, transform: 'scale(1.4)' },
+        ],
+        { duration: 700, easing: 'ease-out' }
+      );
+      window.setTimeout(() => fly.remove(), 760);
+    };
+  };
+
+  if (!reduce) {
+    $$('.hero, .page-hero').forEach((hero) => {
+      if (hero.querySelector('.hero-rise')) {
+        window.setTimeout(() => starFlyby(hero), 350);
+      }
+    });
+  }
+
+
   /* ---------- product logo constellation (auto-cycling on a timer) ---------- */
 
   $$('.logo-constellation').forEach((band) => {
