@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Open-Base Programme — Quanti Frontier design note 02</title>
+<meta name="description" content="Quanti Frontier design note 02: the post-training programme — taking a frontier-class open-weight base and building a frontier-competitive model on it: training stages, hardware sizing, compute budgets, timeline and capability targets.">
+<meta name="theme-color" content="#050a26">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Quanti AI">
+<meta property="og:title" content="The Open-Base Programme — Quanti Frontier design note 02">
+<meta property="og:description" content="A staged design for post-training a frontier-class open-weight base into a frontier-competitive open model — training stages, hardware, budget and timeline, honestly costed.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Quanti AI home">
+    <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+    <span class="brand-name">Quanti AI</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main">
+    <a href="products.html">Products <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="crystal.html">Crystal <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="models.html">Models <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="frontier.html" aria-current="page">Frontier <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="explication.html">Explication <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="pagevo.html">PageVo <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="about.html">About <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a class="nav-cta" href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="page-hero">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <div class="wrap">
+      <a class="announce hero-rise" href="frontier.html"><b>Quanti Frontier</b> — design note 02 <span class="arr" aria-hidden="true">→</span></a>
+      <span class="eyebrow hero-rise" style="--i:0"><i></i>Design study · open-base post-training</span>
+      <h1 class="hero-rise" style="--i:1">The open-base programme.<br><span class="grad-text">A frontier model, built on what exists.</span></h1>
+      <p class="lede hero-rise" style="--i:2">Design note 01 specified pretraining a frontier model from scratch. This note specifies the second path: when a frontier-class open-weight base becomes available under the right licence, run a serious, well-funded post-training programme on it — and aim the result at the same capability anchor.</p>
+      <div class="chips hero-rise" style="--i:3">
+        <span class="chip hot">Design study</span>
+        <span class="chip">Not funded</span>
+        <span class="chip">Not started</span>
+        <span class="chip">v0.1 · December 2026</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="position">
+    <div class="wrap">
+      <div class="panel reveal">
+        <span class="eyebrow"><i></i>Read this first</span>
+        <h2 style="margin:12px 0 12px">The second path.</h2>
+        <p>Pretraining a 750B+ model from scratch (design note 01) is the programme's long-term objective. But it is a nine-figure-dollar project, and it is not the only way to frontier capability. The strongest open-weight bases keep getting better, and a disciplined post-training programme on the right base can convert a strong foundation into a genuinely frontier-competitive model for a small fraction of the from-scratch budget.</p>
+        <p>That is this note: <b>what we would run, on what hardware, at what cost, over what timeline</b> — the moment a qualifying base exists. It is a design study, not an announcement. No base has been selected, no candidate will be named publicly until it is licensed, evaluated and contracted for, and nothing here has been funded.</p>
+        <p class="small">Feedback on this note is welcome via the channels on the <a class="tlink" href="frontier.html#collaborate">Frontier contact section</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="base">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>The base</span>
+        <h2>What qualifies.</h2>
+        <p>The base is the single biggest input to the whole programme, and it is chosen by criteria, not by hype. The class we design for: a frontier-scale sparse Mixture-of-Experts model — on the order of <b>750B–1.2T total parameters with ~50–60B active per token</b> — the same scale class the Tier 3 design in note 01 targets, so every training system designed there applies here unchanged.</p>
+      </div>
+      <div class="panel reveal">
+        <dl class="spec">
+          <div><dt>Capability class</dt><dd>Strong on reasoning, mathematics and code out of the box — post-training builds capability; it does not conjure a foundation. The base must already be close to the frontier on public benchmarks.</dd></div>
+          <div><dt>Architecture</dt><dd>Sparse MoE in the 750B–1.2T class with an established inference and training toolchain — the programme designs against the architecture family it already knows (Rune 1 and Rune 2 are 35B sparse MoE).</dd></div>
+          <div><dt>Licence — gate zero</dt><dd>Permissive enough for everything this programme exists to do: commercial use, redistribution of derivatives, distillation rights, and no terms that could be withdrawn retroactively. The licence audit happens first, and a base that fails it is not a base.</dd></div>
+          <div><dt>Provenance</dt><dd>Published training-data practices and a credible decontamination story. The programme inherits the base's data history along with its weights, and it says so in every release.</dd></div>
+          <div><dt>Ecosystem</dt><dd>Working open implementations for inference, fine-tuning and distributed training — weeks of engineering should not be lost reinventing plumbing that exists.</dd></div>
+        </dl>
+      </div>
+      <p class="small reveal" style="margin-top:14px">No candidate is named anywhere in this note, deliberately: naming a base before its licence is audited, its capability measured and its terms confirmed invites exactly the borrowed credibility this programme refuses. Candidates will be discussed publicly only after gate zero is passed.</p>
+    </div>
+  </section>
+
+  <section class="section" id="stages">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>The programme</span>
+        <h2>Six stages. Each one earns the next.</h2>
+        <p>"Serious fine-tuning and post-training" means a full capability programme, not a fine-tune script. Every stage is gated: the previous stage's artifacts are evaluated before the next burns compute.</p>
+      </div>
+      <ul class="timeline reveal">
+        <li>
+          <span class="when">Gate zero · <span class="fr-badge">Planned</span></span>
+          <b>Licence &amp; capability audit</b>
+          <span class="body">Full legal audit of the base's licence; the evaluation harness from note 01 pointed at the base to establish an honest starting scorecard; decontamination review; go/no-go. Output: a published audit summary — before any training compute is spent.</span>
+        </li>
+        <li>
+          <span class="when">Stage 1 · <span class="fr-badge">Planned</span></span>
+          <b>Domain-adaptive continued pretraining</b>
+          <span class="body">A short, sharply-weighted continued-pretrain pass (~1–2T tokens) upweighting code, mathematics and long-document data — enough to bend the base toward the programme's priorities without eroding its general capability, verified by a fixed evaluation panel run before and after.</span>
+        </li>
+        <li>
+          <span class="when">Stage 2 · <span class="fr-badge">Planned</span></span>
+          <b>Supervised fine-tuning</b>
+          <span class="body">Full-parameter SFT on a large curated corpus: long-horizon agentic-coding trajectories, multi-step reasoning chains with verified answers, tool-use transcripts from sandboxed execution, and instruction data built for depth over breadth. Every training example is machine-verified or human-reviewed; none of it scraped at random.</span>
+        </li>
+        <li>
+          <span class="when">Stage 3 · <span class="fr-badge">Planned</span></span>
+          <b>Reasoning post-training (RLVR)</b>
+          <span class="body">Reinforcement learning with verifiable rewards: mathematics with checkable answers, code with test suites, planning with executability checks. The reward is a program, not a preference model — the design that makes capability gains auditable rather than vibes.</span>
+        </li>
+        <li>
+          <span class="when">Stage 4 · <span class="fr-badge">Planned</span></span>
+          <b>Agentic &amp; tool-use training</b>
+          <span class="body">Multi-turn training inside sandboxed environments: real shells, real test suites, real failure traces, permission boundaries, and recovery from its own mistakes. Rollout serving dominates this stage — the environment cluster is sized as seriously as the training cluster.</span>
+        </li>
+        <li>
+          <span class="when">Stage 5 · <span class="fr-badge">Planned</span></span>
+          <b>Evaluation, red-team, release</b>
+          <span class="body">Full public evaluation on the harnesses from note 01, held-out suites the base's training data was decontaminated against, external red-teaming, then staged release: weights, adapters or merged model, training recipe, evaluation tables and a technical report stating exactly what was inherited from the base and what this programme added.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="hardware">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Hardware</span>
+        <h2>Sized to the base, not to the wish.</h2>
+        <p>A 750B–1.2T MoE sets the memory maths before anything else is decided: bf16 weights alone are ~1.5 TB, and full-parameter training states add roughly 14 bytes per parameter — ~10–17 TB per replica. Everything below follows from those two numbers.</p>
+      </div>
+      <div class="panel reveal">
+        <dl class="spec">
+          <div><dt>Training cluster</dt><dd><b>512 B200-class GPUs</b>, 3-D parallel: tensor parallel TP=8 (NVLink domain) × pipeline parallel PP=4 × data parallel DP=16. Carries full-parameter SFT and RL stages with bf16 weights + fp32 master + optimizer sharded across DP (ZeRO-1 style).</dd></div>
+          <div><dt>Rollout &amp; environment cluster</dt><dd><b>256–512 GPUs</b> for serving rollouts and evaluations: ~8 GPUs per bf16 model replica (~4 at FP8), so 32–64 parallel replicas feeding the RL and agentic stages — rollouts, not gradient steps, dominate post-training throughput.</dd></div>
+          <div><dt>Adapter stages</dt><dd>Where a stage tolerates high-rank adapters instead of full-parameter updates (early SFT experiments, preference stages), the same cluster runs far larger batches — adapter training is the cheap experimentation loop before full-parameter commitments.</dd></div>
+          <div><dt>Memory per training replica</dt><dd>~1.5 TB bf16 weights + ~10–17 TB optimizer/activation state for full-parameter stages, sharded by DP and expert placement; ~40% sustained MFU design target, identical to note 01.</dd></div>
+          <div><dt>Storage &amp; checkpointing</dt><dd>Parallel filesystem holding the base (~1.5–2.4 TB), rolling full checkpoints (~2 TB each, rotating window), every RL reward table and every dataset manifest — every run reproducible from manifest + seed.</dd></div>
+          <div><dt>Resilience</dt><dd>Checkpoint-restart on failure, loss-spike detection with rollback to the last healthy state, elastic data-parallel shrink. Post-training runs are shorter than pretraining but the failure model is identical.</dd></div>
+          <div><dt>Software</dt><dd>The same Megatron-style distributed stack rehearsed on Rune-class runs, plus vLLM-class serving for rollouts and a standing evaluation cluster consuming checkpoints from Stage 1 onward.</dd></div>
+        </dl>
+      </div>
+      <div class="grid grid-3" style="margin-top:16px">
+        <article class="card reveal" style="--d:.02s">
+          <h3>What the scale really means</h3>
+          <p>The base cannot be held on one machine in any trainable form. The 512-GPU training cluster is not luxury: it is the minimum configuration that keeps full-parameter updates on a 750B–1.2T MoE practical, with TP holding experts and activations in memory and PP spanning nodes.</p>
+        </article>
+        <article class="card reveal" style="--d:.06s">
+          <h3>Why rollouts get their own cluster</h3>
+          <p>In RL and agentic stages the model must generate millions of long trajectories against real environments. Serving a 750B MoE costs ~8 B200 GPUs per bf16 replica — so the rollout fleet is half the programme's hardware, and it runs while the training cluster trains.</p>
+        </article>
+        <article class="card reveal" style="--d:.1s">
+          <h3>Rehearsed before it matters</h3>
+          <p>Every stage runs first on Rune-class models (35B sparse MoE) at small scale: same stack, same pipeline, same harness. The programme buys its mistakes at prices it can afford.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="budget">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Budget</span>
+        <h2>What the programme costs.</h2>
+        <p>Roughly a tenth of the from-scratch route, because the nine-figure pretraining bill has already been paid by whoever trained the base. What remains is real but ordinary money.</p>
+      </div>
+      <div class="panel reveal">
+        <dl class="spec">
+          <div><dt>Compute</dt><dd><b>$8–18M.</b> 512–1,024 B200-class GPUs across the staged programme (~12–16 weeks of total cluster time at 2026 pricing), dominated by the RL and agentic stages and their rollout fleets.</dd></div>
+          <div><dt>Team</dt><dd><b>$3–7M.</b> A 10–20 person specialist team over roughly a year: data engineering, RL/post-training, distributed-systems operation, evaluation science. Smaller than note 01's Tier 3 team because the pretraining stack already exists.</dd></div>
+          <div><dt>Whole programme</dt><dd><b>~$12–25M all-in</b>, gate zero to release — against ~$170–250M for the equivalent from-scratch run. This is the honest reason the open-base path is the programme's near-term priority.</dd></div>
+          <div><dt>What money buys first</dt><dd>Gate zero and Stage 2. The audit is nearly free; the SFT stage at ~$2–4M of compute converts the design into the first measured capability delta over the base — the point at which the rest of the programme is de-risked.</dd></div>
+        </dl>
+      </div>
+      <p class="small reveal" style="margin-top:14px">Planning bands at 2026 cloud pricing with ≥90% utilisation and 15–30% overhead for idle and failed runs. Not a quotation, not a funding announcement; nothing here has been raised.</p>
+    </div>
+  </section>
+
+  <section class="section" id="timeline">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Timeline</span>
+        <h2>Anchored to the base, not the calendar.</h2>
+        <p>This programme cannot start on a date of its own choosing — it starts when a qualifying base passes gate zero. The durations below are what the programme takes <i>from that moment</i>.</p>
+      </div>
+      <ul class="timeline reveal">
+        <li>
+          <span class="when">T+0 · <span class="fr-badge">Planned</span></span>
+          <b>Gate zero — licence &amp; capability audit</b>
+          <span class="body">~4–6 weeks from a candidate base appearing: legal audit, evaluation scorecard, decontamination review, published go/no-go.</span>
+        </li>
+        <li>
+          <span class="when">T+1–2 months · <span class="fr-badge">Planned</span></span>
+          <b>Stage 1 — domain-adaptive continued pretraining</b>
+          <span class="body">~6–8 weeks of training on 512 GPUs, plus the fixed evaluation panel before and after. Decision point: continue to Stage 2, or stop and publish the findings.</span>
+        </li>
+        <li>
+          <span class="when">T+2–5 months · <span class="fr-badge">Planned</span></span>
+          <b>Stage 2 — supervised fine-tuning</b>
+          <span class="body">~8–10 weeks: corpus construction in parallel with early adapter experiments, then the full-parameter SFT run, then evaluation against the base.</span>
+        </li>
+        <li>
+          <span class="when">T+5–8 months · <span class="fr-badge">Planned</span></span>
+          <b>Stage 3 — reasoning RL</b>
+          <span class="body">~8–12 weeks with the full rollout fleet. The compute-heaviest stage; reward programs and ablations published alongside the run.</span>
+        </li>
+        <li>
+          <span class="when">T+8–11 months · <span class="fr-badge">Planned</span></span>
+          <b>Stage 4 — agentic &amp; tool-use training</b>
+          <span class="body">~8–12 weeks of multi-turn training in sandboxed environments, with the environment cluster at full width.</span>
+        </li>
+        <li>
+          <span class="when">T+11–12 months · <span class="fr-badge">Planned</span></span>
+          <b>Stage 5 — evaluation &amp; release</b>
+          <span class="body">Full public evaluation, external red-teaming, staged open release with the complete technical report.</span>
+        </li>
+      </ul>
+      <p class="small reveal" style="margin-top:16px">Roughly <b>12 months from gate zero to release</b>, contingent on funding, compute access and the base itself. A stronger base arriving mid-programme does not reset the work — it resets the comparison, and the evaluation tables say which base each number came from.</p>
+    </div>
+  </section>
+
+  <section class="section" id="targets">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Capability targets</span>
+        <h2>The same bar, with a different route to it.</h2>
+        <p>The open-base programme aims the result at exactly the capability anchor from design note 01 — and adds one target unique to this path: the delta.</p>
+      </div>
+      <div class="panel reveal">
+        <dl class="spec">
+          <div><dt>Long-horizon agentic coding</dt><dd><b>Frontier parity at release.</b> ~65%+ resolution on the hardest long-horizon agentic coding suites of the day — multi-file changes landed from natural-language intent, tests passing, codebase intact.</dd></div>
+          <div><dt>Graduate-level science reasoning</dt><dd><b>90%+ class.</b> Top-band performance on graduate-level science question sets.</dd></div>
+          <div><dt>Competition mathematics</dt><dd><b>90%+ class.</b> Competition-level problem solving with verifiable answers.</dd></div>
+          <div><dt>Multi-hour tool use</dt><dd><b>Reliable, not showcase.</b> Sustained sandboxed autonomy measured in hours, with auditable actions throughout.</dd></div>
+          <div><dt>Long context</dt><dd><b>Inherited, then held.</b> The base's native context is a selection criterion: the programme targets a base that ships with million-token-class context and requires its post-training to keep quality held across the full window.</dd></div>
+          <div><dt>The delta</dt><dd><b>Published, always.</b> Every stage ships its measured delta over the base on the fixed evaluation panel — the programme's core claim is not "this model is good" but "this is exactly what post-training added, measured."</dd></div>
+        </dl>
+      </div>
+      <p class="small reveal" style="margin-top:14px">These are targets, not results — nothing here has been measured. Evaluation discipline is the same as note 01: public harnesses, held-out suites, full result tables, never selected highlights.</p>
+    </div>
+  </section>
+
+  <section class="section" id="risks">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Risks &amp; honest limits</span>
+        <h2>What could stop this.</h2>
+      </div>
+      <div class="grid grid-3">
+        <article class="card reveal" style="--d:.02s">
+          <h3>Licence risk — the programme's gate zero</h3>
+          <p>The qualifying base may never appear: licences can carry restrictions on commercial use, distillation or derivative release, and terms can change between versions. The design answer is criteria, not attachment — multiple candidate classes, audit before spend, and no public attachment until terms are confirmed.</p>
+        </article>
+        <article class="card reveal" style="--d:.06s">
+          <h3>Inherited ceiling</h3>
+          <p>Post-training adds capability on top of a foundation; it does not replace one. If the strongest available base is below the frontier, the programme's output is capped by it — and the evaluation tables will say so rather than blur the lineage.</p>
+        </article>
+        <article class="card reveal" style="--d:.1s">
+          <h3>Moving target</h3>
+          <p>Newer bases arrive while the programme trains. The design answer is the same as note 01's: the delta is the durable artifact. A published, reproducible post-training programme is worth the same on any base — and it is exactly the asset that makes the from-scratch path in note 01 cheaper to attempt later.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="panel reveal">
+        <div class="split">
+          <div>
+            <span class="eyebrow"><i></i>Next</span>
+            <h2 style="margin:12px 0 12px">Where this design goes.</h2>
+            <p>The next revision of this note adds: the gate-zero audit checklist in full, the SFT corpus specification, the reward-program library for Stage 3, and the sandbox environment suite for Stage 4. Revisions are published as they happen.</p>
+            <div class="btn-row" style="margin-top:18px">
+              <a class="btn btn-primary" href="frontier.html">Back to Quanti Frontier</a>
+              <a class="btn" href="frontier-training.html">Design note 01 · from scratch</a>
+            </div>
+          </div>
+          <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            <div class="stat"><b>750B+</b><span>base class the design targets</span></div>
+            <div class="stat"><b>~$12–25M</b><span>programme funding band</span></div>
+            <div class="stat"><b>512</b><span>GPUs in the training cluster</span></div>
+            <div class="stat"><b>~12 mo</b><span>gate zero to release</span></div>
+            <div class="stat"><b>~65%</b><span>agentic-coding target</span></div>
+            <div class="stat"><b>1M</b><span>token context target</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Quanti AI home">
+          <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="brand-name">Quanti AI</span>
+        </a>
+        <p>Open AI and the tools that put it to work — built by Lucas Owen. Quanti Frontier is its open-weight research initiative.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="products.html">Product Hunt</a></li>
+            <li><a href="crystal.html">Crystal</a></li>
+            <li><a href="models.html">Models</a></li>
+            <li><a href="frontier.html">Frontier</a></li>
+            <li><a href="explication.html">Explication</a></li>
+            <li><a href="pagevo.html">PageVo</a></li>
+            <li><a href="about.html">Lucas Owen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Elsewhere</h3>
+          <ul>
+            <li><a href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a></li>
+            <li><a href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a></li>
+            <li><a href="https://quantico-code.github.io/quanti-tools/" target="_blank" rel="noopener">Quanti Tools</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Quanti AI. Built by Lucas Owen.</span>
+      <span>Design study v0.1 · not a funded plan.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
