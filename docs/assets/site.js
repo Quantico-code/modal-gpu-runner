@@ -360,8 +360,41 @@
     updateMotion();
   }
 
-  /* ---------- constellation background ---------- */
+  /* ---------- product logo constellation (auto-cycling on a timer) ---------- */
 
+  $$('.logo-constellation').forEach((band) => {
+    const items = Array.from(band.querySelectorAll('.lc-item'));
+    if (!items.length) return;
+    let idx = 0;
+    const show = () => {
+      items.forEach((it, i) => it.classList.toggle('active', i === idx));
+      idx = (idx + 1) % items.length;
+    };
+    show();
+    if (!reduce) window.setInterval(show, 2100);
+  });
+
+  /* ---------- cursor glow (follows the pointer across the page) ---------- */
+
+  if (!reduce) {
+    const glow = document.createElement('div');
+    glow.className = 'cursor-glow';
+    glow.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(glow);
+    let gx = window.innerWidth / 2, gy = window.innerHeight * 0.4, tx = gx, ty = gy;
+    window.addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+    (function glowFrame() {
+      gx += (tx - gx) * 0.08;
+      gy += (ty - gy) * 0.08;
+      glow.style.left = `${gx}px`;
+      glow.style.top = `${gy}px`;
+      requestAnimationFrame(glowFrame);
+    })();
+  }
+
+
+
+  /* ---------- constellation background ---------- */
 
   const canvas = $('#bg');
 
