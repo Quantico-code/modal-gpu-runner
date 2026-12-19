@@ -954,53 +954,6 @@ html.js .chips .chip{transition-delay:calc(var(--d,0s))}
   .cursor-glow{display:none}
 }
 
-/* ---------- star fly-by reveal (plays once on load) ---------- */
-
-.star-fly{
-  position:absolute;left:0;top:0;z-index:4;
-  pointer-events:none;
-  display:grid;place-items:center;
-  will-change:transform;
-}
-.star-fly .head{
-  width:42px;height:42px;border-radius:12px;overflow:hidden;
-  background:var(--bg-2);
-  box-shadow:0 0 26px rgba(37,194,244,.95),0 0 70px rgba(31,232,198,.55);
-  display:grid;place-items:center;
-}
-.star-fly .head img{width:100%;height:100%;display:block}
-.star-fly .trail{
-  position:absolute;right:70%;top:50%;height:3px;width:260px;
-  transform-origin:right center;border-radius:3px;
-  background:linear-gradient(90deg, transparent, rgba(31,232,198,.85) 55%, rgba(255,255,255,.98));
-  filter:blur(.4px);
-  box-shadow:0 0 14px rgba(31,232,198,.7);
-}
-.star-fly .burst{
-  position:absolute;inset:-60%;border-radius:50%;
-  background:radial-gradient(closest-side, rgba(255,255,255,.9), rgba(37,194,244,.5) 40%, transparent 70%);
-  opacity:0;
-}
-.star-reveal{
-  opacity:0;transform:translateY(16px) scale(.985);
-  transition:opacity .5s var(--ease),transform .65s var(--ease);
-}
-.star-reveal.lit{
-  opacity:1;transform:none;
-  animation:star-flash .75s var(--ease);
-}
-@keyframes star-flash{
-  0%{filter:brightness(2.4) drop-shadow(0 0 20px rgba(37,194,244,.95))}
-  100%{filter:none}
-}
-
-/* ---------- star fly-by reduced-motion ---------- */
-
-@media (prefers-reduced-motion:reduce){
-  .star-fly{display:none}
-  .star-reveal{opacity:1;transform:none;animation:none}
-}
-
 /* ---------- reduced motion (original) ---------- */
 
 @media (prefers-reduced-motion:reduce){
