@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training Architecture — Quanti Frontier design note</title>
+<meta name="description" content="Quanti Frontier design note: the training architecture Quanti AI would build to pursue frontier-class open models from scratch — model design, data, distributed training system, compute budgets and staged execution.">
+<meta name="theme-color" content="#050a26">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Quanti AI">
+<meta property="og:title" content="Training Architecture — Quanti Frontier design note">
+<meta property="og:description" content="A staged design for pretraining open foundation models from scratch: model spec, data pipeline, distributed training system and compute budgets — honestly costed.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="assets/site.css">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Quanti AI home">
+    <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+    <span class="brand-name">Quanti AI</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main">
+    <a href="products.html">Products <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="crystal.html">Crystal <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="models.html">Models <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="frontier.html" aria-current="page">Frontier <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="explication.html">Explication <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="pagevo.html">PageVo <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="about.html">About <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a class="nav-cta" href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="page-hero">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <div class="wrap">
+      <a class="announce hero-rise" href="frontier.html"><b>Quanti Frontier</b> — design note 01 <span class="arr" aria-hidden="true">→</span></a>
+      <span class="eyebrow hero-rise" style="--i:0"><i></i>Design study · pretraining from scratch</span>
+      <h1 class="hero-rise" style="--i:1">Training architecture for a<br><span class="grad-text">frontier-class open model.</span></h1>
+      <p class="lede hero-rise" style="--i:2">This note specifies the training system Quanti Frontier would build to pursue an Opus-class model by pretraining from scratch: model design, data pipeline, distributed training system, evaluation and a staged compute plan — with the arithmetic done honestly, including the parts that are uncomfortable.</p>
+      <div class="chips hero-rise" style="--i:3">
+        <span class="chip hot">Design study</span>
+        <span class="chip">Not funded</span>
+        <span class="chip">Not built</span>
+        <span class="chip">v0.1 · December 2026</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="position">
+    <div class="wrap">
+      <div class="panel reveal">
+        <span class="eyebrow"><i></i>Read this first</span>
+        <h2 style="margin:12px 0 12px">What this document is — and is not.</h2>
+        <p>It is a design study: the architecture Quanti Frontier would build if the compute described here were available. It is not an announcement of a training run, a funding round, a partnership or a delivery date. The compute in Tiers 2 and 3 does not exist for this programme today, and the document says so everywhere it matters.</p>
+        <p>The target — "as smart as Opus 5.5" — is used throughout as a <b>capability anchor</b>, not as a claim. It defines the quality bar the design is aimed at: 65%+ on long-horizon agentic coding benchmarks, strong graduate-level science reasoning, and reliable multi-hour tool use. Everything below is the machine that would be built to chase that bar.</p>
+        <p class="small">Feedback on this note is welcome via the channels on the <a class="tlink" href="frontier.html#collaborate">Frontier contact section</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="math">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>The arithmetic</span>
+        <h2>What the capability anchor costs.</h2>
+        <p>Frontier training budgets are dominated by one equation: training compute ≈ 6 × active parameters × training tokens. Everything else — GPU count, duration, cost, risk — falls out of it. Three tiers are designed so that each one is useful even if the next is never funded.</p>
+      </div>
+      <div class="panel reveal">
+        <dl class="spec">
+          <div><dt>Capability anchor</dt><dd>Opus 5.5-class: ~65% resolution on long-horizon agentic coding, top-tier graduate science reasoning, reliable multi-hour tool use</dd></div>
+          <div><dt>Compute for that class</dt><dd>~6–15 × 10²⁵ FLOPs of pretraining compute (public estimates of current frontier runs land in this band), before post-training</dd></div>
+          <div><dt>Why post-training is excluded</dt><dd>Reasoning/agentic post-training can add a further 1–10× on top of the pretraining bill; it is designed in Stage 2, costed separately</dd></div>
+          <div><dt>Implication</dt><dd>A frontier anchor is a nine-figure-dollar project at 2026 cloud prices — which is why the design is staged so that every tier below it still ships a useful open model</dd></div>
+        </dl>
+      </div>
+      <div class="grid grid-3" style="margin-top:16px">
+
+        <article class="card reveal" style="--d:.02s">
+          <span class="fr-num">Tier 1</span>
+          <h3>Foundation-adjacent</h3>
+          <p><b>~30–40B total MoE · 3–4B active · 2–3T tokens ≈ 4–7 × 10²³ FLOPs.</b> 256 H200/B200-class GPUs for 6–10 weeks. Roughly $1.5–4M of compute at 2026 pricing. Delivers an open model with credible coding/reasoning baselines — the smallest run that still teaches the full training stack.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.06s">
+          <span class="fr-num">Tier 2</span>
+          <h3>Frontier-adjacent</h3>
+          <p><b>~120–200B total MoE · 15–25B active · 8–10T tokens ≈ 1–1.5 × 10²⁴ FLOPs.</b> 2,048 B200-class GPUs for 8–12 weeks. Roughly $25–60M. Delivers a top-tier open model that can anchor serious post-training research.</p>
+        </article>
+
+        <article class="card reveal" style="--d:.1s">
+          <span class="fr-num">Tier 3</span>
+          <h3>Frontier anchor</h3>
+          <p><b>~0.8–1.2T total MoE · 40–60B active · 15–20T tokens ≈ 5–14 × 10²⁵ FLOPs.</b> 8,192+ B200-class GPUs for 12–16 weeks, multi-cluster. Roughly $150M+. This is the tier aimed at the capability anchor — and the reason the staged plan exists.</p>
+        </article>
+
+      </div>
+      <p class="small reveal" style="margin-top:14px">Cost bands assume 2026 cloud pricing with the cluster busy at ≥90% utilisation; idle and failed-run overhead typically adds 15–30%. All figures are orders-of-magnitude planning numbers, not quotations.</p>
+    </div>
+  </section>
+
+  <section class="section" id="model">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Model design</span>
+        <h2>A sparse MoE, designed for the anchor.</h2>
+        <p>The architecture below is the Tier 3 instantiation; Tiers 1 and 2 use the same design shrunk along width, depth and expert count so that every tier exercises the same software.</p>
+      </div>
+      <div class="panel reveal">
+        <dl class="spec">
+          <div><dt>Architecture</dt><dd>Decoder-only sparse Mixture-of-Experts transformer with grouped-query attention</dd></div>
+          <div><dt>Total parameters (T3)</dt><dd>~1T, across ~128 routed experts, top-8 routing per token (~50B active)</dd></div>
+          <div><dt>Attention</dt><dd>Hybrid: full attention on a subset of layers + efficient attention (sliding-window / linear-hybrid) elsewhere; 128k context at train time</dd></div>
+          <div><dt>Precision</dt><dd>bf16 weights/activations with fp32 master copy; FP8 compute on tensor-core regions where numerically validated</dd></div>
+          <div><dt>Vocabulary</dt><dd>~250k multilingual + code-aware tokenizer (BPE, byte fallback)</dd></div>
+          <div><dt>Stability measures</dt><dd>QK-normalisation, z-loss, expert-load-balancing aux loss (annealed), gradient clipping, loss-spike detection with automatic rollback to last healthy checkpoint</dd></div>
+          <div><dt>Design rationale</dt><dd>Sparse MoE gives the best quality-per-FLOP of any widely-validated architecture at this scale, and it is the architecture family Quanti AI has already shipped twice at small scale (Rune 1 and Rune 2, 35B total / 3.2B active)</dd></div>
+        </dl>
+      </div>
+      <div class="grid" style="margin-top:16px">
+        <article class="card reveal" style="--d:.02s">
+          <h3>Why not denser or exotic</h3>
+          <p>Dense models waste compute on inactive parameters; novel architectures (pure recurrent, SSA/linear-only) are Stage 2 research questions, not the first from-scratch bet. The first from-scratch run should use the architecture family with the most public engineering knowledge — so that surprises are research results, not plumbing bugs.</p>
+        </article>
+        <article class="card reveal" style="--d:.06s">
+          <h3>Scaling-law plan</h3>
+          <p>Before Tier 2 or 3 launches: run IsoFLOP studies at Tier 1 scale (12–16 pilot runs between 1 and 10 × 10²² FLOPs) to fit the loss curve and pick width/depth/expert granularity. This is standard practice and costs a few percent of the main run's compute.</p>
+        </article>
+        <article class="card reveal" style="--d:.1s">
+          <h3>Long-context schedule</h3>
+          <p>Train at 4k context for the bulk of the run, then extend to 128k in the final ~10% of tokens with adjusted RoPE and a long-document data mix — the cheapest way to buy context without slowing the whole run.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="data">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Data pipeline</span>
+        <h2>The model is the data.</h2>
+        <p>For a frontier run, data engineering outweighs model novelty. The pipeline is designed for ~40–60 PB of raw ingress, filtered to the training mix, reproducible end-to-end.</p>
+      </div>
+      <div class="panel reveal">
+        <dl class="spec">
+          <div><dt>Ingestion</dt><dd>Common Crawl-scale web snapshots (multi-crawl), open code repositories permissive licences, open math/science corpora, multilingual sources, curated synthetic data for later stages</dd></div>
+          <div><dt>Deduplication</dt><dd>Exact + MinHash/fuzzy dedup across documents and against all evaluation sets — enforced by hash, audited in CI</dd></div>
+          <div><dt>Filtering</dt><dd>Perplexity-based quality filter, heuristic + model-based classifiers (quality, toxicity, PII, licence), with every filter versioned</dd></div>
+          <div><dt>Mixing</dt><dd>Domain-weighted curriculum with upsampling of code, math and science; mixture ratios are scaling-law parameters, tuned on pilot runs and published with the model</dd></div>
+          <div><dt>Contamination</dt><dd>Benchmark decontamination by n-gram and embedding match; contaminated documents removed and the removal logged</dd></div>
+          <div><dt>Scale</dt><dd>~40–60 PB raw → target 15–20T high-quality training tokens for Tier 3; 2–3T tokens for Tier 1</dd></div>
+          <div><dt>Tooling</dt><dd>Streamed, sharded, deterministic ordering; every training step reproducible from a data manifest + seed</dd></div>
+        </dl>
+        <p class="small" style="margin-top:14px">Rights note: the pipeline prefers permissively-licensed and public-domain sources, honours robots.txt and opt-outs where claimed, and documents the provenance of every source. Dataset releases ship manifests and filters so others can rebuild or restrict the mix under their own rights regime.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="system">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Distributed training system</span>
+        <h2>The machine that runs the run.</h2>
+        <p>Tier 3 sizing: a ~1T-parameter MoE must hold model, optimizer states and activations across the cluster while keeping accelerators above ~40% utilisation. The design below is the standard high-performance recipe for that constraint.</p>
+      </div>
+      <div class="panel reveal">
+        <dl class="spec">
+          <div><dt>Parallelism</dt><dd>3-D: tensor parallel (TP=8, NVLink domain) × pipeline parallel (PP=16, inter-node) × data parallel (DP=64) for 8,192 GPUs; expert parallel co-located with TP groups</dd></div>
+          <div><dt>Memory budget</dt><dd>bf16 weights + fp32 master + AdamW moments ≈ 16 bytes/param/weight; ~4.8 TB of state per model replica, sharded by DP (ZeRO-1 style) and by expert placement</dd></div>
+          <div><dt>Compute target</dt><dd>≥40% model FLOP utilisation sustained — the number that decides whether the run takes 3 months or 8</dd></div>
+          <div><dt>Interconnect</dt><dd>Per-node NVLink for TP; 400–800G per GPU east-west networking for PP/DP/EP; topology-aware placement and congestion-aware collectives</dd></div>
+          <div><dt>Resilience</dt><dd>Automatic restart from in-band checkpoints (layer-async, every ~30–60 min); correlated-failure handling; elastic data-parallel shrink; the run is designed to survive losing a node per day</dd></div>
+          <div><dt>Checkpointing</dt><dd>Rolling full-model checkpoints (~2 TB each, rotating window) to a parallel filesystem; loss-spike detector can auto-rollback to the last healthy state</dd></div>
+          <div><dt>Software</dt><dd>Megatron-style 3D-parallel training stack (PyTorch + Triton/FusedCUDA kernels), deterministic data loader, flight-recorder for debugging stragglers, live loss/grad-norm/expert-load dashboards</dd></div>
+          <div><dt>Evaluation in-loop</dt><dd>Standing evaluation cluster consuming periodic checkpoints; capability regressions page the on-call before they are baked in</dd></div>
+        </dl>
+      </div>
+      <div class="grid grid-3" style="margin-top:16px">
+        <article class="card reveal" style="--d:.02s">
+          <h3>What breaks first</h3>
+          <p>Not the math — the plumbing: stragglers, NIC flaps, OOM in expert dispatch, silent data corruption. The system design assumes failure is constant and makes progress monotonic through frequent, verified checkpoints.</p>
+        </article>
+        <article class="card reveal" style="--d:.06s">
+          <h3>What Tier 1 rehearses</h3>
+          <p>The identical software stack at 256 GPUs: TP=8 × PP=4 × DP=8. Every failure mode of the large run appears at small scale, where each one costs minutes instead of days.</p>
+        </article>
+        <article class="card reveal" style="--d:.1s">
+          <h3>Post-training system</h3>
+          <p>A separate cluster for SFT, reasoning post-training (verifiable-reward RL) and tool-use training: shorter runs, heavier environment/serving load (vLLM-class rollouts), reward modelling and ablation tracking. Designed in Stage 2; costed separately from pretraining.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="staged">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Staged execution</span>
+        <h2>Each tier earns the next.</h2>
+      </div>
+      <ul class="timeline reveal">
+        <li>
+          <span class="when">Now · <span class="fr-badge fr-badge-live">Shipped</span></span>
+          <b>Tier 0 — the practice runs</b>
+          <span class="body">Rune 1 (QLoRA on a 35B open base) and Rune 2 (16-bit bf16 training of the same class) — small, real, published. Their purpose here: the team has run the training loop, the evaluation harness and the publication pipeline end-to-end on real hardware.</span>
+        </li>
+        <li>
+          <span class="when">Tier 1 · <span class="fr-badge">Designed</span></span>
+          <b>256-GPU from-scratch pretrain</b>
+          <span class="body">30–40B MoE from scratch on 2–3T tokens. Full rehearsal of the distributed stack, scaling-law pilots, first honest capability measurements on public benchmarks. Output: open weights + the complete engineering write-up, regardless of how the model ranks.</span>
+        </li>
+        <li>
+          <span class="when">Tier 2 · <span class="fr-badge">Designed</span></span>
+          <b>2,048-GPU frontier-adjacent run</b>
+          <span class="body">120–200B MoE on 8–10T tokens with the tuned data mix from Tier 1. Intended to produce a top-tier open model and the evidence base (loss curves, ablations) for the anchor bid.</span>
+        </li>
+        <li>
+          <span class="when">Tier 3 · <span class="fr-badge">Designed</span></span>
+          <b>The anchor run</b>
+          <span class="body">~1T MoE on 15–20T tokens across 8,192+ GPUs. Followed by reasoning and agentic post-training, then staged release: base weights, post-trained weights, evaluations, report.</span>
+        </li>
+      </ul>
+      <p class="small reveal" style="margin-top:16px">Gate between tiers: the previous tier must hit its utilisation target, ship its open artifacts, and pass its evaluation gates. Compute is not the only thing that has to scale — operational discipline does.</p>
+    </div>
+  </section>
+
+  <section class="section" id="risks">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Risks &amp; honest limits</span>
+        <h2>What could stop this.</h2>
+      </div>
+      <div class="grid grid-3">
+        <article class="card reveal" style="--d:.02s">
+          <h3>Compute access</h3>
+          <p>Tiers 2–3 need resources far beyond anything Quanti AI has today. Without them the programme still ships Tiers 0–1 — useful, but not the anchor. This page will be updated as that picture changes.</p>
+        </article>
+        <article class="card reveal" style="--d:.06s">
+          <h3>Team size</h3>
+          <p>A frontier run is a many-specialist effort: data engineering, kernel/perf work, distributed-systems operation, evaluation science. A one-person programme can design and rehearse this stack; executing Tier 3 requires a team to be hired or partnered.</p>
+        </article>
+        <article class="card reveal" style="--d:.1s">
+          <h3>Moving target</h3>
+          <p>Proprietary models improve while the run trains. The design answer is deliberate: open release changes the value proposition — a model that is competitive on the day it ships and inspectable forever is a different product from a closed model that is 5% ahead.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="panel reveal">
+        <div class="split">
+          <div>
+            <span class="eyebrow"><i></i>Next</span>
+            <h2 style="margin:12px 0 12px">Where this design goes.</h2>
+            <p>The next revision of this note adds: the Tier 1 IsoFLOP study plan in detail, the post-training system design (verifiable-reward pipelines for reasoning and tool use), and the evaluation harness specification. Revisions are published as they happen.</p>
+            <div class="btn-row" style="margin-top:18px">
+              <a class="btn btn-primary" href="frontier.html">Back to Quanti Frontier</a>
+              <a class="btn" href="https://github.com/Quantico-code" target="_blank" rel="noopener">Follow on GitHub</a>
+            </div>
+          </div>
+          <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+            <div class="stat"><b>3</b><span>compute tiers designed</span></div>
+            <div class="stat"><b>~40%</b><span>sustained-MFU design target</span></div>
+            <div class="stat"><b>15–20T</b><span>tokens at the anchor tier</span></div>
+            <div class="stat"><b>8,192+</b><span>GPUs at the anchor tier</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Quanti AI home">
+          <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="brand-name">Quanti AI</span>
+        </a>
+        <p>Open AI and the tools that put it to work — built by Lucas Owen. Quanti Frontier is its open-weight research initiative.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="products.html">Product Hunt</a></li>
+            <li><a href="crystal.html">Crystal</a></li>
+            <li><a href="models.html">Models</a></li>
+            <li><a href="frontier.html">Frontier</a></li>
+            <li><a href="explication.html">Explication</a></li>
+            <li><a href="pagevo.html">PageVo</a></li>
+            <li><a href="about.html">Lucas Owen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Elsewhere</h3>
+          <ul>
+            <li><a href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a></li>
+            <li><a href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a></li>
+            <li><a href="https://quantico-code.github.io/quanti-tools/" target="_blank" rel="noopener">Quanti Tools</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Quanti AI. Built by Lucas Owen.</span>
+      <span>Design study v0.1 · not a funded plan.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
