@@ -7,6 +7,8 @@
 (() => {
   'use strict';
 
+  document.documentElement.classList.add('js');
+
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -210,7 +212,156 @@
     timer = window.setInterval(tick, 1000);
   });
 
+  /* ---------- motion 2: varied reveals, assigned by element type ---------- */
+
+  const wrapWords = (heading) => {
+    if (heading.dataset.wsplit) return;
+    heading.dataset.wsplit = '1';
+    const frag = document.createDocumentFragment();
+    let wi = 0;
+    const push = (content, isNode) => {
+      const w = document.createElement('span');
+      w.className = 'w';
+      const inner = document.createElement('span');
+      inner.style.setProperty('--wi', String(wi++));
+      if (isNode) inner.appendChild(content);
+      else inner.textContent = content;
+      w.appendChild(inner);
+      frag.appendChild(w);
+      frag.appendChild(document.createTextNode(' '));
+    };
+    Array.from(heading.childNodes).forEach((n) => {
+      if (n.nodeType === 3) {
+        n.textContent.split(/\s+/).filter(Boolean).forEach((word) => push(word, false));
+      } else {
+        push(n, true);
+      }
+    });
+    heading.textContent = '';
+    heading.appendChild(frag);
+    heading.classList.add('split-words');
+  };
+
+  const tag = (el, rv, delay) => {
+    if (el.hasAttribute('data-rv')) return;
+    el.setAttribute('data-rv', rv);
+    if (delay) el.style.setProperty('--d', `${delay}s`);
+  };
+
+  if (!reduce) {
+    $$('.section-head').forEach((h) => {
+      tag(h, 'blur');
+      const hh = h.querySelector('h2');
+      if (hh) wrapWords(hh);
+    });
+    $$('.grid').forEach((g) => {
+      Array.from(g.children).forEach((c, i) => {
+        if (c.classList.contains('card')) tag(c, ['left', 'up', 'right'][i % 3]);
+      });
+    });
+    $$('.stats').forEach((s) => {
+      s.classList.remove('reveal');
+      Array.from(s.children).forEach((c, i) => tag(c, 'zoom', i * 0.08));
+    });
+    $$('.timeline').forEach((t) => {
+      t.classList.remove('reveal');
+      Array.from(t.children).forEach((li, i) => tag(li, 'left', i * 0.1));
+    });
+    $$('.spec').forEach((s) => {
+      Array.from(s.children).forEach((c, i) => tag(c, 'up', i * 0.05));
+    });
+    $$('.fr-status').forEach((s) => {
+      s.classList.remove('reveal');
+      Array.from(s.children).forEach((c, i) => tag(c, 'up', i * 0.07));
+    });
+    $$('.chips').forEach((c) => {
+      Array.from(c.children).forEach((el, i) => tag(el, 'up', i * 0.05));
+    });
+    $$('.price-grid').forEach((g) => {
+      Array.from(g.children).forEach((c, i) => tag(c, 'up', i * 0.08));
+    });
+    $$('.panel.reveal').forEach((p) => tag(p, 'zoom'));
+    $$('.quote.reveal').forEach((q) => tag(q, 'blur'));
+    $$('.fr-diagram').forEach((f) => {
+      tag(f, '');
+      f.querySelectorAll('.fr-flow rect, .fr-flow line, .fr-flow circle').forEach((s, i) => {
+        s.setAttribute('pathLength', '1');
+        s.style.setProperty('--di', String(i % 10));
+      });
+    });
+    // any remaining .reveal without a variant keeps a soft upward slide
+    $$('.reveal').forEach((el) => {
+      if (!el.hasAttribute('data-rv') && !el.matches('.timeline, .stats')) tag(el, 'up');
+    });
+  }
+
+  const dataRvs = $$('[data-rv]');
+  if (reduce || !canObserve) {
+    dataRvs.forEach((el) => el.classList.add('in'));
+  } else {
+    const rvObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in');
+            rvObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.06 }
+    );
+    dataRvs.forEach((el) => rvObserver.observe(el));
+  }
+
+  /* ---------- aurora field + HUD corners ---------- */
+
+  if (!reduce) {
+    $$('.hero, .page-hero').forEach((h) => {
+      const a = document.createElement('div');
+      a.className = 'aurora';
+      a.setAttribute('aria-hidden', 'true');
+      h.appendChild(a);
+    });
+  }
+  $$('.fr-status, .stats .stat').forEach((el) => el.classList.add('hud-corners'));
+
+  /* ---------- parallax orbs + marquee scroll skew ---------- */
+
+  if (!reduce) {
+    const parallaxItems = [];
+    $$('.orb').forEach((o) => {
+      const w = document.createElement('div');
+      w.className = 'parallax';
+      w.style.cssText = 'position:absolute;inset:0;pointer-events:none;';
+      o.parentNode.insertBefore(w, o);
+      w.appendChild(o);
+      parallaxItems.push({ el: w, f: 0.14 });
+    });
+
+    let lastY = window.scrollY;
+    let skew = 0;
+    const tracks = $$('.marquee-track');
+
+    const updateMotion = () => {
+      const vh = window.innerHeight;
+      parallaxItems.forEach((p) => {
+        const r = p.el.getBoundingClientRect();
+        if (r.bottom < -80 || r.top > vh + 80) return;
+        const off = (r.top + r.height / 2 - vh / 2) * p.f;
+        p.el.style.setProperty('--py', Math.max(-70, Math.min(70, off)).toFixed(1));
+      });
+      const dy = window.scrollY - lastY;
+      lastY = window.scrollY;
+      skew = skew * 0.88 + Math.max(-5, Math.min(5, dy * 0.35)) * 0.12;
+      if (tracks.length) tracks.forEach((t) => t.style.setProperty('--sk', skew.toFixed(2)));
+    };
+
+    window.addEventListener('scroll', () => requestAnimationFrame(updateMotion), { passive: true });
+    updateMotion();
+  }
+
   /* ---------- constellation background ---------- */
+
 
   const canvas = $('#bg');
 

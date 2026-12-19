@@ -695,7 +695,184 @@ a.chip:hover{border-color:rgba(37,194,244,.6);color:var(--ink)}
   background:rgba(31,232,198,.07);
 }
 
-/* ---------- reduced motion ---------- */
+/* =========================================================
+   MOTION 2 — varied reveals, aurora, noise, HUD, micro-fx
+   Reveal styles are assigned by element type, never random.
+   ========================================================= */
+
+html.js [data-rv]{
+  opacity:0;
+  transition:
+    opacity .9s var(--ease),
+    transform .9s var(--ease),
+    filter .9s var(--ease),
+    clip-path .95s var(--ease);
+  transition-delay:var(--d,0s);
+  will-change:transform,opacity;
+}
+html.js [data-rv].in{
+  opacity:1;
+  transform:none;
+  filter:none;
+  clip-path:inset(0 0 0 0 round 26px);
+}
+html.js [data-rv="up"]{transform:translateY(28px)}
+html.js [data-rv="down"]{transform:translateY(-20px)}
+html.js [data-rv="left"]{transform:translateX(-34px)}
+html.js [data-rv="right"]{transform:translateX(34px)}
+html.js [data-rv="zoom"]{transform:scale(.93) translateY(12px)}
+html.js [data-rv="blur"]{transform:translateY(16px);filter:blur(12px)}
+html.js [data-rv="wipe"]{clip-path:inset(0 100% 0 0 round 26px)}
+html.js [data-rv="grow"]{transform:scaleY(.6);transform-origin:50% 100%;opacity:0}
+
+/* per-word heading reveals (JS splits; safe without JS) */
+.split-words .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+html.js .split-words .w>span{
+  display:inline-block;
+  transform:translateY(112%);
+  transition:transform .85s var(--ease);
+  transition-delay:calc(var(--wi,0) * .05s);
+  will-change:transform;
+}
+html.js .split-words.in .w>span{transform:none}
+
+/* aurora gradient field behind heroes */
+.aurora{
+  position:absolute;inset:-18% -12%;z-index:-2;pointer-events:none;
+  filter:blur(58px);opacity:.55;
+  background:
+    radial-gradient(36% 30% at 18% 30%, rgba(31,232,198,.30), transparent 70%),
+    radial-gradient(34% 32% at 80% 22%, rgba(47,111,246,.32), transparent 70%),
+    radial-gradient(30% 26% at 55% 72%, rgba(37,194,244,.24), transparent 70%);
+  animation:aurora 26s var(--ease) infinite alternate;
+}
+@keyframes aurora{
+  0%  {transform:translate3d(-3%,-2%,0) scale(1) rotate(0deg)}
+  50% {transform:translate3d(4%,3%,0) scale(1.12) rotate(3deg)}
+  100%{transform:translate3d(-2%,4%,0) scale(1.04) rotate(-3deg)}
+}
+
+/* film-grain noise over everything (very quiet) */
+body::after{
+  content:"";position:fixed;inset:0;z-index:2;pointer-events:none;
+  opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+  background-size:160px 160px;
+}
+
+/* HUD corner brackets (applied by JS to diagrams/status strips) */
+.hud-corners{
+  background-image:
+    linear-gradient(var(--cyan),var(--cyan)),linear-gradient(var(--cyan),var(--cyan)),
+    linear-gradient(var(--cyan),var(--cyan)),linear-gradient(var(--cyan),var(--cyan)),
+    linear-gradient(var(--cyan),var(--cyan)),linear-gradient(var(--cyan),var(--cyan)),
+    linear-gradient(var(--cyan),var(--cyan)),linear-gradient(var(--cyan),var(--cyan));
+  background-repeat:no-repeat;
+  background-size:16px 1.5px,1.5px 16px,16px 1.5px,1.5px 16px,16px 1.5px,1.5px 16px,16px 1.5px,1.5px 16px;
+  background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;
+}
+
+/* rotating conic border for featured panels */
+.featured-card::after{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;
+  background:conic-gradient(from var(--spin,0deg), transparent 0 12%, rgba(31,232,198,.9) 22%, rgba(47,111,246,.9) 38%, transparent 52%, transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+  animation:beam 7s linear infinite;
+}
+@property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes beam{to{--spin:360deg}}
+
+/* diagram stroke drawing */
+html.js .fr-diagram .fr-flow rect,
+html.js .fr-diagram .fr-flow line,
+html.js .fr-diagram .fr-flow circle{
+  stroke-dasharray:1;
+  stroke-dashoffset:1;
+  transition:stroke-dashoffset 1.2s cubic-bezier(.3,.6,.2,1);
+  transition-delay:calc(var(--di,0) * .09s);
+}
+html.js .fr-diagram.in .fr-flow rect,
+html.js .fr-diagram.in .fr-flow line,
+html.js .fr-diagram.in .fr-flow circle{stroke-dashoffset:0}
+html.js .fr-diagram text{opacity:0;transition:opacity .7s var(--ease) .55s}
+html.js .fr-diagram.in text{opacity:1}
+
+/* button sheen sweep */
+.btn{overflow:hidden}
+.btn::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.28) 50%,transparent 64%);
+  transform:translateX(-130%);
+  transition:transform .7s var(--ease);
+}
+.btn:hover::after{transform:translateX(130%)}
+
+/* progress bar glow head */
+.progress::after{
+  content:"";position:absolute;right:-3px;top:-3px;width:8px;height:8px;border-radius:50%;
+  background:#fff;box-shadow:0 0 12px 2px rgba(37,194,244,.9);
+}
+
+/* parallax targets */
+.parallax{will-change:transform;transform:translate3d(0,calc(var(--py,0) * 1px),0)}
+
+/* marquee pauses when read */
+.marquee:hover .marquee-track{animation-play-state:paused}
+
+/* scroll-velocity skew on the marquee track */
+.marquee-track{transform:skewX(calc(var(--sk,0) * -1deg))}
+
+/* stat hover lift */
+.stat{transition:transform .35s var(--ease),border-color .35s,box-shadow .35s}
+.stat:hover{transform:translateY(-3px);border-color:var(--line-2);box-shadow:0 18px 44px -24px rgba(22,84,210,.55)}
+
+/* timeline dot pop when revealed */
+html.js .timeline li{--d:0s}
+html.js .timeline li::before{
+  transform:scale(0);
+  transition:transform .5s var(--ease) .35s;
+}
+html.js .timeline.in li::before,
+html.js .timeline li.in::before{transform:scale(1)}
+
+/* chips cascade */
+html.js .chips .chip{transition-delay:calc(var(--d,0s))}
+
+/* HUD corner brackets on panels (free ::after; featured uses it for the beam) */
+.panel:not(.featured-card)::after{
+  content:"";position:absolute;inset:12px;border-radius:16px;pointer-events:none;z-index:-1;
+  opacity:.45;
+  background-image:
+    linear-gradient(var(--cyan),var(--cyan)),linear-gradient(var(--cyan),var(--cyan)),
+    linear-gradient(var(--cyan),var(--cyan)),linear-gradient(var(--cyan),var(--cyan)),
+    linear-gradient(var(--cyan),var(--cyan)),linear-gradient(var(--cyan),var(--cyan)),
+    linear-gradient(var(--cyan),var(--cyan)),linear-gradient(var(--cyan),var(--cyan));
+  background-repeat:no-repeat;
+  background-size:18px 1.5px,1.5px 18px,18px 1.5px,1.5px 18px,18px 1.5px,1.5px 18px,18px 1.5px,1.5px 18px;
+  background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;
+  transition:opacity .4s;
+}
+.panel:not(.featured-card):hover::after{opacity:.85}
+
+/* ---------- motion 2 reduced-motion ---------- */
+
+@media (prefers-reduced-motion:reduce){
+  html.js [data-rv]{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important}
+  html.js .split-words .w>span{transform:none!important}
+  .aurora,body::after,.progress::after{display:none}
+  .featured-card::after{animation:none}
+  html.js .fr-diagram .fr-flow rect,
+  html.js .fr-diagram .fr-flow line,
+  html.js .fr-diagram .fr-flow circle{stroke-dasharray:none;stroke-dashoffset:0}
+  html.js .fr-diagram text{opacity:1}
+  .parallax{transform:none}
+  html.js .timeline li::before{transform:scale(1)}
+}
+
+/* ---------- reduced motion (original) ---------- */
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{
