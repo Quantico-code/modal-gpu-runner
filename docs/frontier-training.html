@@ -71,6 +71,30 @@
     </div>
   </section>
 
+  <section class="section" id="purpose">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>What it's for</span>
+        <h2>Why build this at all.</h2>
+        <p>The anchor model is not a curiosity or a score chase. It exists to put a frontier-class, fully inspectable model in public hands — for the people and purposes the closed frontier does not serve.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card reveal" style="--d:.02s">
+          <h3>A model anyone can inspect</h3>
+          <p>Weights, training recipe, data manifest and evaluation harness published together. Universities, auditors, safety researchers and independent developers get a frontier-class system they can open up, fine-tune and verify — not one they can only prompt.</p>
+        </article>
+        <article class="card reveal" style="--d:.06s">
+          <h3>Built for real work</h3>
+          <p>The capability bar is deliberately practical: long-horizon agentic coding, multi-hour tool use, graduate-level reasoning. The anchor model is aimed at the work engineers, scientists and researchers actually do — not at chat-benchmark optics.</p>
+        </article>
+        <article class="card reveal" style="--d:.1s">
+          <h3>A public check on the closed frontier</h3>
+          <p>Every capability the open ecosystem can match is a capability nobody has to accept on proprietary terms. The programme's measure of success is simple: at release, the model should be usable in place of the closed frontier for a serious share of real tasks.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="math">
     <div class="wrap">
       <div class="section-head reveal">
@@ -103,7 +127,7 @@
         <article class="card reveal" style="--d:.1s">
           <span class="fr-num">Tier 3</span>
           <h3>Frontier anchor</h3>
-          <p><b>~0.8–1.2T total MoE · 40–60B active · 15–20T tokens ≈ 5–14 × 10²⁵ FLOPs.</b> 8,192+ B200-class GPUs for 12–16 weeks, multi-cluster. Roughly $150M+. This is the tier aimed at the capability anchor — and the reason the staged plan exists.</p>
+          <p><b>~750B–1.2T total MoE · 50–60B active · 15–20T tokens ≈ 5–14 × 10²⁵ FLOPs.</b> 8,192+ B200-class GPUs for 12–16 weeks, multi-cluster. Roughly $150M+ of compute. This is the tier aimed at the capability anchor — and the reason the staged plan exists.</p>
         </article>
 
       </div>
@@ -121,7 +145,7 @@
       <div class="panel reveal">
         <dl class="spec">
           <div><dt>Architecture</dt><dd>Decoder-only sparse Mixture-of-Experts transformer with grouped-query attention</dd></div>
-          <div><dt>Total parameters (T3)</dt><dd>~1T, across ~128 routed experts, top-8 routing per token (~50B active)</dd></div>
+          <div><dt>Total parameters (T3)</dt><dd><b>750B minimum</b>, scaling to ~1.2T, across ~128 routed experts, top-8 routing per token (~50–60B active)</dd></div>
           <div><dt>Attention</dt><dd>Hybrid: full attention on a subset of layers + efficient attention (sliding-window / linear-hybrid) elsewhere; 128k context at train time</dd></div>
           <div><dt>Precision</dt><dd>bf16 weights/activations with fp32 master copy; FP8 compute on tensor-core regions where numerically validated</dd></div>
           <div><dt>Vocabulary</dt><dd>~250k multilingual + code-aware tokenizer (BPE, byte fallback)</dd></div>
@@ -173,7 +197,7 @@
       <div class="section-head reveal">
         <span class="eyebrow"><i></i>Distributed training system</span>
         <h2>The machine that runs the run.</h2>
-        <p>Tier 3 sizing: a ~1T-parameter MoE must hold model, optimizer states and activations across the cluster while keeping accelerators above ~40% utilisation. The design below is the standard high-performance recipe for that constraint.</p>
+        <p>Tier 3 sizing: a 750B+-parameter MoE must hold model, optimizer states and activations across the cluster while keeping accelerators above ~40% utilisation. The design below is the standard high-performance recipe for that constraint.</p>
       </div>
       <div class="panel reveal">
         <dl class="spec">
@@ -229,10 +253,102 @@
         <li>
           <span class="when">Tier 3 · <span class="fr-badge">Designed</span></span>
           <b>The anchor run</b>
-          <span class="body">~1T MoE on 15–20T tokens across 8,192+ GPUs. Followed by reasoning and agentic post-training, then staged release: base weights, post-trained weights, evaluations, report.</span>
+          <span class="body"><b>750B+ total-parameter</b> MoE on 15–20T tokens across 8,192+ GPUs. Followed by reasoning and agentic post-training, then staged release: base weights, post-trained weights, evaluations, report.</span>
         </li>
       </ul>
       <p class="small reveal" style="margin-top:16px">Gate between tiers: the previous tier must hit its utilisation target, ship its open artifacts, and pass its evaluation gates. Compute is not the only thing that has to scale — operational discipline does.</p>
+    </div>
+  </section>
+
+  <section class="section" id="funding">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Funding</span>
+        <h2>What each stage costs.</h2>
+        <p>Compute dominates the bill, but a frontier run is also people: data engineers, kernel writers, distributed-systems operators, evaluation scientists. The bands below cover both — compute at 2026 cloud pricing plus the team each phase actually needs.</p>
+      </div>
+      <div class="panel reveal">
+        <dl class="spec">
+          <div><dt>Tier 1 · Foundation-adjacent</dt><dd><b>$5–8M total.</b> $1.5–4M of compute (256 H200/B200-class GPUs, 6–10 weeks) plus a 3–5 person team for roughly a year, including the IsoFLOP pilot studies.</dd></div>
+          <div><dt>Tier 2 · Frontier-adjacent</dt><dd><b>$35–75M total.</b> $25–60M of compute (2,048 B200-class GPUs, 8–12 weeks) plus a 15–20 person team across data, kernels, systems and evaluation.</dd></div>
+          <div><dt>Tier 3 · The anchor run</dt><dd><b>$170–250M total.</b> $150M+ of compute (8,192+ B200-class GPUs, 12–16 weeks, multi-cluster) plus a 30–50 person team over 2+ years, and the post-training cluster that follows.</dd></div>
+          <div><dt>Whole programme</dt><dd><b>~$210–330M all-in</b> from first pilot to anchor release. Compute alone is ~$180–215M; people, infrastructure and evaluation are the rest. Every tier remains worth funding on its own — the anchor is the destination, not the only deliverable.</dd></div>
+        </dl>
+      </div>
+      <div class="grid grid-3" style="margin-top:16px">
+        <article class="card reveal" style="--d:.02s">
+          <h3>What money buys first</h3>
+          <p>The first $5–8M is the whole engineering rehearsal: the 256-GPU run, the scaling-law pilots, the tuned data mix and the evaluation harness. It converts the design on this page into demonstrated capability — and it de-risks everything that follows.</p>
+        </article>
+        <article class="card reveal" style="--d:.06s">
+          <h3>What the anchor run costs to run</h3>
+          <p>At 2026 pricing, the Tier 3 run burns roughly $1M of compute a day for 3–4 months. That is the number the staging exists to protect: no tier is attempted until the previous one has shipped its artifacts and passed its gates.</p>
+        </article>
+        <article class="card reveal" style="--d:.1s">
+          <h3>How it could be funded</h3>
+          <p>Realistic sources: cloud compute credits and research grants for Tiers 1–2, consortium or strategic funding for Tier 3. All releases stay open under permissive licences regardless of source — openness is a condition of the programme, not a bargaining chip.</p>
+        </article>
+      </div>
+      <p class="small reveal" style="margin-top:14px">All figures are planning bands, not quotations, and assume ≥90% cluster utilisation with 15–30% overhead for idle time and failed runs. This is not a funding announcement; nothing here has been raised.</p>
+    </div>
+  </section>
+
+  <section class="section" id="timeline">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Timeline</span>
+        <h2>From first funding to anchor release.</h2>
+        <p>An indicative schedule, driven by the physics of the runs and the gates between tiers. It assumes funding lands at the start of each phase; slips in compute access or hiring move the calendar, not the order.</p>
+      </div>
+      <ul class="timeline reveal">
+        <li>
+          <span class="when">Done · <span class="fr-badge fr-badge-live">2026</span></span>
+          <b>Programme foundation</b>
+          <span class="body">Stage 1 research foundation shipped: Rune 1 and Rune 2 published open-weight, the 400k deep-coding dataset released, and the single-node training + evaluation pipeline proven end-to-end on real hardware.</span>
+        </li>
+        <li>
+          <span class="when">2027 · <span class="fr-badge">Planned</span></span>
+          <b>Tier 1 — rehearsal year</b>
+          <span class="body">Q1–Q2: IsoFLOP pilot studies (12–16 runs) to fit the scaling curve and fix the model's width, depth and expert granularity. Q3–Q4: the 256-GPU from-scratch run (30–40B MoE, 2–3T tokens, ~6–10 weeks), followed by its evaluation write-up and open release.</span>
+        </li>
+        <li>
+          <span class="when">2028 · <span class="fr-badge">Planned</span></span>
+          <b>Tier 2 — frontier-adjacent run</b>
+          <span class="body">First half: data-mix scale-up and cluster shakedown. Mid-2028: the 2,048-GPU run (120–200B MoE, 8–10T tokens, ~8–12 weeks). Second half: post-training research, evaluation at public harnesses, open release of the model and the evidence base for the anchor bid.</span>
+        </li>
+        <li>
+          <span class="when">2028–2029 · <span class="fr-badge">Planned</span></span>
+          <b>Tier 3 — the anchor run</b>
+          <span class="body">Late 2028: multi-cluster bring-up at 8,192+ GPUs. The 750B+ anchor pretrain runs ~12–16 weeks into 2029, then reasoning and agentic post-training on the dedicated cluster. Release is staged: base weights, post-trained weights, evaluations, full report.</span>
+        </li>
+        <li>
+          <span class="when">2029 · <span class="fr-badge">Planned</span></span>
+          <b>Anchor release</b>
+          <span class="body">The open frontier-class model ships with everything that produced it: weights, training code, data manifest, evaluation harness and technical report. Roughly three years from first Tier 1 funding to this point.</span>
+        </li>
+      </ul>
+      <p class="small reveal" style="margin-top:16px">Dates are indicative and contingent on funding and compute access, in that order. The programme publishes status against this timeline as reality changes — a slipped date is stated as a slipped date.</p>
+    </div>
+  </section>
+
+  <section class="section" id="targets">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Capability targets</span>
+        <h2>What the anchor model should be able to do.</h2>
+        <p>These are the design targets the Tier 3 run is aimed at — what the model should reach on the public benchmark classes it will be judged by. They are targets, not results: nothing here has been measured, and no claim is made until the evaluations say so.</p>
+      </div>
+      <div class="panel reveal">
+        <dl class="spec">
+          <div><dt>Long-horizon agentic coding</dt><dd><b>Frontier parity at release.</b> ~65%+ resolution on the hardest long-horizon agentic coding suites of the day — multi-file changes landed from natural-language intent, with tests passing and the surrounding codebase intact.</dd></div>
+          <div><dt>Graduate-level science reasoning</dt><dd><b>90%+ class.</b> Top-band performance on graduate-level science question sets — the reasoning depth the anchor exists for, not a breadth score.</dd></div>
+          <div><dt>Competition mathematics</dt><dd><b>90%+ class.</b> Competition-level problem solving with verifiable answers, including multi-step proofs where the harness allows them.</dd></div>
+          <div><dt>Multi-hour tool use</dt><dd><b>Reliable, not showcase.</b> Sustained autonomous operation measured in hours, not turns: sandboxed execution, error recovery, and auditable actions throughout — task completion measured on real environments, not single-shot tool calls.</dd></div>
+          <div><dt>Open-weight frontier standing</dt><dd><b>Best or near-best open model at release.</b> The anchor should be the open-weight model to beat across the classes above on the day it ships — and inspectable forever after, which no closed model offers.</dd></div>
+          <div><dt>Long context</dt><dd><b>128k context, quality held.</b> Trained to 128k with the quality floor maintained across the whole window — retrieval and reasoning at the far context, not just tolerance of it.</dd></div>
+        </dl>
+      </div>
+      <p class="small reveal" style="margin-top:14px">Measurement discipline: every target is evaluated on public harnesses, with held-out tasks the training data was decontaminated against, and published as full result tables — never selected highlights. The 65% agentic-coding figure is the same bar the capability anchor sets; the others scale with it. Targets will be revised with each revision of this note as the frontier moves.</p>
     </div>
   </section>
 
@@ -273,10 +389,12 @@
             </div>
           </div>
           <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-            <div class="stat"><b>3</b><span>compute tiers designed</span></div>
+            <div class="stat"><b>750B+</b><span>anchor model size</span></div>
+            <div class="stat"><b>~$250M</b><span>programme funding band</span></div>
             <div class="stat"><b>~40%</b><span>sustained-MFU design target</span></div>
             <div class="stat"><b>15–20T</b><span>tokens at the anchor tier</span></div>
             <div class="stat"><b>8,192+</b><span>GPUs at the anchor tier</span></div>
+            <div class="stat"><b>2029</b><span>indicative anchor release</span></div>
           </div>
         </div>
       </div>
