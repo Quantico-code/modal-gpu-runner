@@ -65,7 +65,7 @@
         <span class="eyebrow"><i></i>Read this first</span>
         <h2 style="margin:12px 0 12px">What this document is — and is not.</h2>
         <p>It is a design study: the architecture Quanti Frontier would build if the compute described here were available. It is not an announcement of a training run, a funding round, a partnership or a delivery date. The compute in Tiers 2 and 3 does not exist for this programme today, and the document says so everywhere it matters.</p>
-        <p>The target — "as smart as Opus 5.5" — is used throughout as a <b>capability anchor</b>, not as a claim. It defines the quality bar the design is aimed at: 65%+ on long-horizon agentic coding benchmarks, strong graduate-level science reasoning, and reliable multi-hour tool use. Everything below is the machine that would be built to chase that bar.</p>
+        <p>The target — "as smart as Opus 5.5" — is used throughout as a <b>capability anchor</b>, not as a claim. It defines the quality bar the design is aimed at: 65%+ on long-horizon agentic coding benchmarks, strong graduate-level science reasoning, reliable multi-hour tool use, and a usable million-token context. Everything below is the machine that would be built to chase that bar.</p>
         <p class="small">Feedback on this note is welcome via the channels on the <a class="tlink" href="frontier.html#collaborate">Frontier contact section</a>.</p>
       </div>
     </div>
@@ -146,7 +146,7 @@
         <dl class="spec">
           <div><dt>Architecture</dt><dd>Decoder-only sparse Mixture-of-Experts transformer with grouped-query attention</dd></div>
           <div><dt>Total parameters (T3)</dt><dd><b>750B minimum</b>, scaling to ~1.2T, across ~128 routed experts, top-8 routing per token (~50–60B active)</dd></div>
-          <div><dt>Attention</dt><dd>Hybrid: full attention on a subset of layers + efficient attention (sliding-window / linear-hybrid) elsewhere; 128k context at train time</dd></div>
+          <div><dt>Attention</dt><dd>Hybrid: full attention on a subset of layers + efficient attention (sliding-window / linear-hybrid) elsewhere; <b>1M-token context</b> — trained at 4k for the bulk of the run, extended to 128k, then to 1M in the final phase with adjusted positional encoding and a long-document data mix</dd></div>
           <div><dt>Precision</dt><dd>bf16 weights/activations with fp32 master copy; FP8 compute on tensor-core regions where numerically validated</dd></div>
           <div><dt>Vocabulary</dt><dd>~250k multilingual + code-aware tokenizer (BPE, byte fallback)</dd></div>
           <div><dt>Stability measures</dt><dd>QK-normalisation, z-loss, expert-load-balancing aux loss (annealed), gradient clipping, loss-spike detection with automatic rollback to last healthy checkpoint</dd></div>
@@ -164,7 +164,7 @@
         </article>
         <article class="card reveal" style="--d:.1s">
           <h3>Long-context schedule</h3>
-          <p>Train at 4k context for the bulk of the run, then extend to 128k in the final ~10% of tokens with adjusted RoPE and a long-document data mix — the cheapest way to buy context without slowing the whole run.</p>
+          <p>Train at 4k context for the bulk of the run, then extend in two steps — 128k, then <b>1M tokens</b> — in the final ~10–15% of the schedule, with adjusted positional encoding and a long-document data mix (full books, whole repositories, entire conversation archives). The target: quality held across the full million-token window, not just tolerance of it. Context extension is a solved-adjacent problem at 128k and an active research frontier at 1M — which is exactly why it belongs in the design as a named deliverable.</p>
         </article>
       </div>
     </div>
@@ -345,7 +345,7 @@
           <div><dt>Competition mathematics</dt><dd><b>90%+ class.</b> Competition-level problem solving with verifiable answers, including multi-step proofs where the harness allows them.</dd></div>
           <div><dt>Multi-hour tool use</dt><dd><b>Reliable, not showcase.</b> Sustained autonomous operation measured in hours, not turns: sandboxed execution, error recovery, and auditable actions throughout — task completion measured on real environments, not single-shot tool calls.</dd></div>
           <div><dt>Open-weight frontier standing</dt><dd><b>Best or near-best open model at release.</b> The anchor should be the open-weight model to beat across the classes above on the day it ships — and inspectable forever after, which no closed model offers.</dd></div>
-          <div><dt>Long context</dt><dd><b>128k context, quality held.</b> Trained to 128k with the quality floor maintained across the whole window — retrieval and reasoning at the far context, not just tolerance of it.</dd></div>
+          <div><dt>Long context</dt><dd><b>1M-token context, quality held.</b> The full window usable, not tolerated: retrieval and reasoning at the far end of a million tokens — whole codebases, book-length documents and months of interaction history in one pass. Milestones on the way: 128k validated during Tier 2, 1M as a Tier 3 deliverable.</dd></div>
         </dl>
       </div>
       <p class="small reveal" style="margin-top:14px">Measurement discipline: every target is evaluated on public harnesses, with held-out tasks the training data was decontaminated against, and published as full result tables — never selected highlights. The 65% agentic-coding figure is the same bar the capability anchor sets; the others scale with it. Targets will be revised with each revision of this note as the frontier moves.</p>
