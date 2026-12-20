@@ -1,0 +1,114 @@
+/* =========================================================
+   Quanti Frontier research pages (research.css)
+   Loaded after site.css. Adds status labels, research tables,
+   stage cards and funding panels. Uses the site tokens only.
+   ========================================================= */
+
+/* ── status labels ─────────────────────────────────────────────── */
+.rs-label{
+  display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 10px;border-radius:999px;white-space:nowrap;vertical-align:2px;
+}
+.rs-existing{background:rgba(31,232,198,.13);color:#1fe8c6}
+.rs-proposed{background:rgba(37,194,244,.13);color:#5fd6fa}
+.rs-target{background:rgba(47,111,246,.16);color:#8db1ff}
+.rs-estimate{background:rgba(255,180,84,.13);color:#ffb454}
+.rs-objective{background:rgba(167,139,250,.14);color:#c4b0fd}
+
+.rs-legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.rs-legend > span{font-size:.78rem;color:var(--muted)}
+
+/* ── hypothesis panel ──────────────────────────────────────────── */
+.rs-hypo{
+  position:relative;border-radius:22px;padding:30px 32px;
+  background:rgba(10,16,44,.6);border:1px solid rgba(255,255,255,.14);
+  overflow:hidden;
+}
+.rs-hypo::before{content:"";position:absolute;inset:-40% -20%;pointer-events:none;
+  background:radial-gradient(40% 46% at 50% 0%,rgba(31,232,198,.12),transparent 70%);filter:blur(30px)}
+.rs-hypo > *{position:relative}
+.rs-hypo h2{margin:10px 0 12px}
+
+/* ── research tables ───────────────────────────────────────────── */
+.rs-table{width:100%;border-collapse:collapse;margin-top:18px;font-size:.88rem}
+.rs-table th{
+  text-align:left;font-size:.64rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--faint);padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.18);
+}
+.rs-table td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top;line-height:1.5}
+.rs-table tr:last-child td{border-bottom:0}
+.rs-table td:first-child{color:var(--text);font-weight:600;white-space:nowrap}
+.rs-table .num{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.84rem;color:#dfe6ff;white-space:nowrap}
+.rs-table .small-note{color:var(--muted);font-size:.8rem;font-weight:400;display:block;margin-top:3px}
+.rs-table-scroll{overflow-x:auto;margin-top:18px}
+.rs-table-scroll .rs-table{min-width:640px}
+
+/* ── stage cards (compute) ─────────────────────────────────────── */
+.rs-stages{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.rs-stage{
+  border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:26px;
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012));
+  display:flex;flex-direction:column;gap:10px;
+}
+.rs-stage .rs-stage-num{
+  font-size:2.2rem;font-weight:800;letter-spacing:-.03em;line-height:1;
+  background:linear-gradient(100deg,#1fe8c6,#25c2f4,#2f6ff6);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.rs-stage h3{font-size:1.05rem;font-weight:650}
+.rs-stage .rs-gpus{
+  font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:.8rem;color:#cfe3ff;
+  background:rgba(47,111,246,.12);border:1px solid rgba(47,111,246,.25);
+  padding:6px 10px;border-radius:9px;align-self:flex-start;
+}
+.rs-stage p{font-size:.86rem;color:var(--muted);margin:0}
+.rs-stage ul{list-style:none;padding:0;margin:2px 0 0}
+.rs-stage li{font-size:.82rem;color:var(--muted);margin-bottom:5px;padding-left:16px;position:relative}
+.rs-stage li::before{content:"—";position:absolute;left:0;color:var(--faint)}
+@media (max-width:900px){.rs-stages{grid-template-columns:1fr}}
+
+/* ── funding panels ────────────────────────────────────────────── */
+.rs-funds{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+.rs-fund{
+  border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:26px;
+  background:rgba(255,255,255,.035);display:flex;flex-direction:column;gap:10px;
+}
+.rs-fund .rs-band{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.rs-fund .rs-amount{
+  font-size:clamp(1.3rem,2.4vw,1.75rem);font-weight:800;letter-spacing:-.02em;
+  background:linear-gradient(100deg,#1fe8c6,#25c2f4,#2f6ff6);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.rs-fund .rs-usd{font-size:.8rem;color:var(--faint)}
+.rs-fund ul{list-style:none;padding:0;margin:8px 0 0}
+.rs-fund li{font-size:.82rem;color:var(--muted);margin-bottom:5px;padding-left:16px;position:relative}
+.rs-fund li::before{content:"—";position:absolute;left:0;color:var(--faint)}
+@media (max-width:900px){.rs-funds{grid-template-columns:1fr}}
+
+/* ── two-column contribution ───────────────────────────────────── */
+.rs-give{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:30px}
+@media (max-width:900px){.rs-give{grid-template-columns:1fr}}
+.rs-give .panel{margin:0}
+
+/* ── caveat block ──────────────────────────────────────────────── */
+.rs-note{
+  border-left:2px solid rgba(255,180,84,.5);padding:12px 18px;margin-top:18px;
+  font-size:.84rem;color:var(--muted);background:rgba(255,180,84,.05);border-radius:0 10px 10px 0;
+}
+.rs-note b{color:#ffd9a0;font-weight:600}
+
+/* ── status table on the limitations section ───────────────────── */
+.rs-claim{display:flex;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+.rs-claim:last-child{border-bottom:0}
+.rs-claim .rs-claim-text{flex:1;min-width:220px;font-size:.9rem;color:var(--text)}
+.rs-claim .rs-claim-text small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
+
+/* ── sub navigation ────────────────────────────────────────────── */
+.rs-subnav{max-width:1180px;margin:0 auto;padding:86px 24px 0;display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:3}
+.rs-subnav a{
+  font-size:.8rem;font-weight:600;color:rgba(238,242,255,.65);
+  padding:7px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
+  transition:color .2s,border-color .2s,background .2s;
+}
+.rs-subnav a:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+.rs-subnav a[aria-current="page"]{color:#051022;background:linear-gradient(100deg,#1fe8c6,#25c2f4);border-color:transparent}

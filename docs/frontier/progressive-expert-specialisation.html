@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Progressive Expert Specialisation — Quanti Frontier flagship research project</title>
+<meta name="description" content="Progressive Expert Specialisation (PES): a proposed Mixture-of-Experts training methodology — broadly capable experts, progressive specialisation with retained general capability, and joint router optimisation. A research hypothesis seeking compute and research partners.">
+<meta name="theme-color" content="#050a26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quanti AI">
+<meta property="og:title" content="Progressive Expert Specialisation — Quanti Frontier flagship research project">
+<meta property="og:description" content="A proposed MoE training methodology: broadly capable experts, progressive specialisation with retained general capability, joint router optimisation. A research hypothesis seeking research and compute partners.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Quantico-code/modal-gpu-runner/main/brand/logo.png">
+<meta property="og:url" content="https://quanti-ai.pagevo.uk/frontier/progressive-expert-specialisation.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="stylesheet" href="../assets/site.css?v=8">
+<link rel="stylesheet" href="../assets/research.css?v=1">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Quanti AI home">
+    <span class="brand-mark"><img src="../assets/logo.png" alt="" width="38" height="38"></span>
+    <span class="brand-name">Quanti AI</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main">
+    <a href="../products.html">Products <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../crystal.html">Crystal <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../models.html">Models <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../desktop.html">Desktop <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../frontier.html" aria-current="page">Frontier <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../explication.html">Explication <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../pagevo.html">PageVo <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../about.html">About <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a class="nav-cta" href="mailto:frontier@quanti-ai.pagevo.uk?subject=Research%20collaboration%20—%20Progressive%20Expert%20Specialisation">Partner with us</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <nav class="rs-subnav" aria-label="Research pages">
+    <a href="../frontier.html">Frontier overview</a>
+    <a href="progressive-expert-specialisation.html" aria-current="page">This project</a>
+    <a href="../frontier-training.html">Training architecture note</a>
+    <a href="../frontier-base.html">Open-Base Programme</a>
+  </nav>
+
+  <!-- ============ 1. hero ============ -->
+
+  <section class="page-hero fr-hero">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <div class="wrap">
+      <span class="eyebrow hero-rise" style="--i:0"><i></i>Quanti Frontier · flagship research project · proposal</span>
+      <h1 class="hero-rise" style="--i:1">Progressive Expert<br><span class="grad-text">Specialisation.</span></h1>
+      <p class="lede hero-rise" style="--i:2">A proposed Mixture-of-Experts training methodology: train experts to be broadly capable first, then specialise them progressively — while keeping what made them broadly capable — and let a learned router combine them. Working title: <em>Progressive Expert Specialisation in Mixture-of-Experts Neural Networks</em>.</p>
+      <div class="btn-row hero-rise" style="--i:3">
+        <a class="btn btn-primary" href="#hypothesis">Read the hypothesis
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </a>
+        <a class="btn" href="#partnership">Partner with us</a>
+        <a class="btn" href="../frontier.html">Frontier overview</a>
+      </div>
+      <div class="rs-legend hero-rise" style="--i:4">
+        <span class="rs-label rs-existing">Existing capability</span>
+        <span class="rs-label rs-proposed">Proposed research</span>
+        <span class="rs-label rs-target">Experimental target</span>
+        <span class="rs-label rs-estimate">Preliminary estimate</span>
+        <span class="rs-label rs-objective">Long-term objective</span>
+      </div>
+      <dl class="fr-status hero-rise" style="--i:5">
+        <div><dt>Project status</dt><dd>Proposal — seeking research and compute partners <span class="rs-label rs-proposed" style="margin-left:6px">proposed</span></dd></div>
+        <div><dt>Architectural target</dt><dd>70B total · ~16B active per token — subject to validation <span class="rs-label rs-target" style="margin-left:6px">target</span></dd></div>
+        <div><dt>Foundation model</dt><dd>Under investigation — none selected <span class="rs-label rs-proposed" style="margin-left:6px">proposed</span></dd></div>
+        <div><dt>Compute today</dt><dd>Small-scale A100-80GB experimentation (Quanti AI's existing capacity) <span class="rs-label rs-existing" style="margin-left:6px">existing</span></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ 2. overview ============ -->
+
+  <section class="section" id="overview">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Research overview</span>
+        <h2>One question, asked properly.</h2>
+        <p>Quanti AI's existing Rune models are sparse Mixture-of-Experts systems. PES asks whether the way MoE experts are trained — not just the way they are routed — is a currently under-explored lever for capability, efficiency and reliability.</p>
+      </div>
+
+      <div class="rs-hypo reveal">
+        <span class="eyebrow"><i></i>Research hypothesis</span>
+        <h2 style="margin-top:12px">Broad first, specialised second, collaborative throughout.</h2>
+        <p style="color:var(--muted);max-width:70ch">Mixture-of-Experts architectures may benefit from training experts to develop broad foundational capabilities before progressively specialising them through targeted training. Rather than creating narrowly specialised experts from the beginning, experts would first become generally capable, and would then be encouraged to develop particular strengths while retaining their general capabilities. The result would be experts with overlapping but differentiated skill profiles, combined by a learned router according to the needs of each token and task.</p>
+        <p class="rs-note" style="margin-top:16px"><b>Status:</b> this is a research hypothesis, not an established scientific result. Existing MoE research already investigates expert specialisation, routing, shared experts and load balancing. The potential contribution is the progressive training methodology itself and its experimental validation — not a claim that the architecture is unprecedented, and no claim that it will outperform conventional MoE training.</p>
+      </div>
+
+      <div class="split" style="margin-top:16px">
+        <div class="panel reveal">
+          <h3 style="margin-bottom:12px">What this page is</h3>
+          <ul class="ticks">
+            <li>A complete technical specification of a <b>proposed</b> research programme: architecture, methodology, datasets, compute, funding envelope, timeline and evaluation.</li>
+            <li>An invitation to research and infrastructure partners to help validate it.</li>
+            <li>Written by Quanti AI, the research and model-development subsidiary of <a class="tlink" href="https://quantilimited.pagevo.uk" target="_blank" rel="noopener">Quanti Limited</a>.</li>
+          </ul>
+        </div>
+        <div class="panel reveal" style="--d:.08s">
+          <h3 style="margin-bottom:12px">What it is not</h3>
+          <ul class="ticks">
+            <li>Not a record of completed research. No PES experiment has been run.</li>
+            <li>Not a claim of access to large-scale compute, funding or partnerships. None exist today.</li>
+            <li>Not a promise about benchmark results. No PES model exists to benchmark.</li>
+            <li>Not a claim that progressive specialisation is proven or new as a general idea — the novelty claim, if any survives experimentation, would be about the specific progressive training methodology and its measured effects.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-head reveal" style="margin-top:56px">
+        <span class="eyebrow"><i></i>What the research must investigate</span>
+        <h2>Seven questions, stated as questions.</h2>
+      </div>
+      <div class="grid grid-3">
+        <article class="card reveal" style="--d:.02s"><h3>Specialist strength</h3><p>Does progressive specialisation produce stronger specialist capabilities than narrow-from-the-start training — measured on held-out specialist tasks?</p></article>
+        <article class="card reveal" style="--d:.06s"><h3>Capability retention</h3><p>Do specialists retain their general capabilities, or does targeted training erode them?</p></article>
+        <article class="card reveal" style="--d:.1s"><h3>Expert diversity</h3><p>Do the resulting experts develop genuinely differentiated — but overlapping — skill profiles, measurably different from one another?</p></article>
+        <article class="card reveal" style="--d:.02s"><h3>Cross-domain collaboration</h3><p>Can experts combine effectively on tasks that span several domains, rather than behaving like isolated specialists?</p></article>
+        <article class="card reveal" style="--d:.06s"><h3>Expert utilisation</h3><p>Are all experts used productively, or do a few dominate while others go dormant?</p></article>
+        <article class="card reveal" style="--d:.1s"><h3>Inference efficiency</h3><p>How much computation does the trained model need per generated token, compared with conventionally trained MoE baselines at the same size?</p></article>
+      </div>
+      <p class="small reveal" style="margin-top:18px">And the eighth, deliberately last: does any of this show up in <b>coding and agentic software-engineering performance</b> — the domain this programme cares most about, and the one its existing Rune models are built for.</p>
+    </div>
+  </section>
+
+  <!-- ============ 3. architecture ============ -->
+
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Proposed architecture <span class="rs-label rs-target">experimental target</span></span>
+        <h2>The initial target: 70B total, ~16B active.</h2>
+        <p>The first full-scale target — not a conclusion. Model size, expert counts, expert sizes and routing strategy are all open experimental questions; the numbers below are the starting point the methodology would first be scaled to.</p>
+      </div>
+
+      <div class="panel reveal fr-diagram">
+        <svg class="fr-flow" viewBox="0 0 968 150" role="img" aria-label="Proposed training pipeline: open-weight foundation, broad expert training, progressive specialisation, router training, joint optimisation, then evaluation and release. Evaluation feeds back into earlier stages.">
+          <defs>
+            <linearGradient id="pesg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#1fe8c6"/><stop offset="1" stop-color="#2f6ff6"/>
+            </linearGradient>
+          </defs>
+          <g class="fr-node">
+            <rect x="6" y="34" width="128" height="60" rx="14"/><text x="70" y="59">Open-weight</text><text x="70" y="77">foundation</text>
+          </g>
+          <g class="fr-node">
+            <rect x="164" y="34" width="128" height="60" rx="14"/><text x="228" y="59">Broad expert</text><text x="228" y="77">training</text>
+          </g>
+          <g class="fr-node fr-node-hi">
+            <rect x="322" y="34" width="128" height="60" rx="14"/><text x="386" y="59">Progressive</text><text x="386" y="77">specialisation</text>
+          </g>
+          <g class="fr-node">
+            <rect x="480" y="34" width="118" height="60" rx="14"/><text x="539" y="59">Router</text><text x="539" y="77">training</text>
+          </g>
+          <g class="fr-node">
+            <rect x="628" y="34" width="128" height="60" rx="14"/><text x="692" y="59">Joint</text><text x="692" y="77">optimisation</text>
+          </g>
+          <g class="fr-node fr-node-out">
+            <rect x="786" y="34" width="118" height="60" rx="14"/><text x="845" y="59">Evaluation &amp;</text><text x="845" y="77">release</text>
+          </g>
+          <g class="fr-link">
+            <path d="M138 64h20"/><path d="M296 64h20"/><path d="M454 64h20"/><path d="M602 64h20"/><path d="M760 64h20"/>
+          </g>
+          <text x="484" y="132" class="fr-mono">supervised fine-tuning and verified reinforcement learning sit inside the last two stages</text>
+        </svg>
+        <p class="fr-cap">Proposed pipeline — every arrow is an experiment that has not been run. The foundation-model decision (adapt an existing open-weight model versus train a new architecture from scratch) is itself an open investigation.</p>
+      </div>
+
+      <div class="split" style="margin-top:16px">
+        <div>
+          <div class="panel reveal" style="margin-bottom:16px">
+            <h3 style="margin-bottom:10px">A · Shared foundational capabilities <span class="rs-label rs-proposed" style="margin-left:4px">proposed</span></h3>
+            <p>The architecture retains broadly capable shared components — always-on shared experts or equivalent mechanisms that every token passes through. Their role: common representations that let routed specialists work across domains instead of each rediscovering the basics. How much capacity should be shared, and how it should be trained, is an experimental variable.</p>
+          </div>
+          <div class="panel reveal" style="margin-bottom:16px">
+            <h3 style="margin-bottom:10px">B · Broadly trained experts <span class="rs-label rs-proposed" style="margin-left:4px">proposed</span></h3>
+            <p>In the proposed methodology, experts are first trained broadly across programming languages, software engineering, algorithms, mathematics, reasoning, debugging, software architecture, tool use and agentic workflows. No expert is a language specialist yet. The breadth phase is what the specialisation phase later builds on — and what it must not destroy.</p>
+          </div>
+          <div class="panel reveal">
+            <h3 style="margin-bottom:10px">C · Progressive specialisation <span class="rs-label rs-proposed" style="margin-left:4px">proposed</span></h3>
+            <p>After foundational training, experts receive differentiated training distributions. Possible specialist domains include Python and scientific computing; Rust and systems programming; C/C++ and performance engineering; JavaScript/TypeScript; Swift and application development; databases and SQL; algorithms and data structures; software architecture; debugging and testing; security engineering; repository-level code understanding; autonomous software engineering; and tool use with agent orchestration.</p>
+            <p>These are examples, not one-expert-per-language assignments — and not a fixed list. Specialists must retain overlapping capability: a Python specialist should still reason about general programming; a Rust specialist should still read other languages. Retention is measured, not assumed.</p>
+          </div>
+        </div>
+        <div>
+          <div class="panel reveal" style="margin-bottom:16px">
+            <h3 style="margin-bottom:10px">D · Expert routing <span class="rs-label rs-proposed" style="margin-left:4px">proposed</span></h3>
+            <p>A learned router selects expert combinations per token. The research investigates: top-k routing; shared experts; expert load balancing; routing regularisation; expert utilisation; routing stability; adaptive expert selection; and expert-to-expert communication. One open question is treated with particular care: <b>whether dynamic routing — allocating different computation to simple and complex tasks — is actually better than fixed routing</b>. The programme assumes it is not automatically better and compares the two experimentally.</p>
+          </div>
+          <div class="panel reveal" style="margin-bottom:16px">
+            <h3 style="margin-bottom:10px">E · Joint optimisation <span class="rs-label rs-proposed" style="margin-left:4px">proposed</span></h3>
+            <p>After specialisation, additional joint training would optimise experts and router together, so the model behaves like one coordinated system rather than a collection of isolated specialists. Whether, when and how much joint optimisation helps is one of the central experimental questions — it is what separates Experiment C from Baseline B in the methodology section.</p>
+          </div>
+          <div class="panel reveal">
+            <h3 style="margin-bottom:10px">Initial target specification</h3>
+            <dl class="spec">
+              <div><dt>Total parameters</dt><dd>~70B <span class="rs-label rs-target" style="margin-left:4px">target</span></dd></div>
+              <div><dt>Active parameters</dt><dd>~16B per token <span class="rs-label rs-target" style="margin-left:4px">target</span></dd></div>
+              <div><dt>Structure</dt><dd>Sparse MoE with shared components — counts open</dd></div>
+              <div><dt>Domain focus</dt><dd>Coding and agentic software engineering</dd></div>
+              <div><dt>Open weights</dt><dd>Intended outcome, licence under investigation</dd></div>
+            </dl>
+            <p class="small" style="margin-top:12px">Quanti AI's Rune models (35B total / 3.2B active) are the team's existing reference point for sparse MoE — a smaller, simpler point on the same design axis. The 70B/16B target is roughly twice the total size and five times the active width; it is chosen as a demanding but investigateable first target, not because a calculation says it is optimal.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel reveal fr-diagram" style="margin-top:16px">
+        <svg class="fr-flow" viewBox="0 0 720 320" role="img" aria-label="Proposed expert landscape: a shared foundation feeding routed specialists — Python, Rust, C/C++, JavaScript, databases, debugging and more — with overlapping capabilities, combined by a learned router.">
+          <g class="fr-node">
+            <rect x="24" y="110" width="180" height="100" rx="14"/><text x="114" y="140">Shared</text><text x="114" y="158">foundational</text><text x="114" y="176">components</text>
+          </g>
+          <g class="fr-node fr-node-hi">
+            <rect x="250" y="40" width="380" height="240" rx="16"/><text x="440" y="70">Progressively specialised experts</text>
+            <rect x="274" y="86" width="106" height="32" rx="8"/><text x="327" y="107">Python</text>
+            <rect x="390" y="86" width="106" height="32" rx="8"/><text x="443" y="107">Rust</text>
+            <rect x="506" y="86" width="106" height="32" rx="8"/><text x="559" y="107">C/C++</text>
+            <rect x="274" y="128" width="106" height="32" rx="8"/><text x="327" y="149">JS / TS</text>
+            <rect x="390" y="128" width="106" height="32" rx="8"/><text x="443" y="149">Databases</text>
+            <rect x="506" y="128" width="106" height="32" rx="8"/><text x="559" y="149">Debugging</text>
+            <rect x="274" y="170" width="106" height="32" rx="8"/><text x="327" y="191">Architecture</text>
+            <rect x="390" y="170" width="106" height="32" rx="8"/><text x="443" y="191">Tool use</text>
+            <rect x="506" y="170" width="106" height="32" rx="8"/><text x="559" y="191">Agentic SWE</text>
+            <rect x="274" y="212" width="338" height="30" rx="8"/><text x="443" y="232">…experts retain overlapping, general capabilities…</text>
+            <text x="440" y="266" class="fr-mono">example domains, not a fixed assignment</text>
+          </g>
+          <g class="fr-node fr-node-out">
+            <rect x="580" y="130" width="116" height="60" rx="14"/><text x="638" y="155">Learned</text><text x="638" y="173">router</text>
+          </g>
+          <g class="fr-link"><path d="M208 160h36"/><path d="M634 130v-6"/><path d="M634 190v6"/></g>
+          <text x="360" y="306" class="fr-mono">proposed structure — widths, counts and assignments are experimental variables</text>
+        </svg>
+        <p class="fr-cap">Illustration of the proposed expert landscape. The point of the hypothesis is the training sequence that produces this landscape — not the picture itself.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. experimental methodology ============ -->
+
+  <section class="section" id="method">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Experimental methodology <span class="rs-label rs-proposed" style="margin-left:4px">proposed</span></span>
+        <h2>Three training approaches, one comparison.</h2>
+        <p>The hypothesis only means something if it is tested against honest alternatives. The core experiment keeps model size, training compute budget and evaluation conditions comparable across three arms.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card reveal" style="--d:.02s">
+          <span class="fr-num">A</span>
+          <h3>Baseline — conventional MoE</h3>
+          <p>A conventional Mixture-of-Experts model trained with an appropriate baseline methodology, without the progressive programme. This is the bar the hypothesis has to beat — or fail to beat — on every measured dimension.</p>
+          <div class="meta"><span class="chip">Control</span><span class="chip">Same size &amp; budget</span></div>
+        </article>
+        <article class="card reveal" style="--d:.08s">
+          <span class="fr-num">B</span>
+          <h3>Baseline — independent specialisation</h3>
+          <p>Broadly capable experts that are subsequently specialised with separate domain-specific datasets, without the proposed collaborative optimisation. This isolates what the joint-optimisation stage actually contributes.</p>
+          <div class="meta"><span class="chip">Ablation</span><span class="chip">No joint stage</span></div>
+        </article>
+        <article class="card reveal" style="--d:.14s">
+          <span class="fr-num">C</span>
+          <h3>Experiment — Progressive Expert Specialisation</h3>
+          <p>Broadly capable experts, progressive specialisation, deliberate preservation of overlapping capabilities, and joint optimisation of experts and router. The full proposed methodology.</p>
+          <div class="meta"><span class="chip hot">The hypothesis</span><span class="chip">Full pipeline</span></div>
+        </article>
+      </div>
+
+      <div class="split" style="margin-top:16px">
+        <div class="panel reveal">
+          <h3 style="margin-bottom:12px">Ablations and variations</h3>
+          <ul class="ticks">
+            <li><b>Expert counts and sizes</b> — more smaller experts versus fewer larger ones, and what each does to specialisation quality and routing stability.</li>
+            <li><b>Shared expert configurations</b> — how much always-on capacity serves general capability best.</li>
+            <li><b>Routing strategies</b> — top-k choices, load-balancing methods and regularisation strengths.</li>
+            <li><b>Specialisation schedules</b> — when specialisation begins, how fast the distribution shifts, and how much general data stays mixed in.</li>
+            <li><b>Dynamic versus fixed routing</b> — whether adaptive per-token computation helps, tested head-to-head rather than assumed.</li>
+          </ul>
+        </div>
+        <div class="panel reveal" style="--d:.08s">
+          <h3 style="margin-bottom:12px">Fair-comparison rules</h3>
+          <ul class="ticks">
+            <li>Identical model-size class, data budget and evaluation harness across arms A, B and C wherever practical.</li>
+            <li>The initial 70B/16B target is treated as one point on a scaling curve, not as gospel: the methodology is first validated on small prototypes, and the large-scale run only happens if the small-scale evidence justifies it.</li>
+            <li>Every deviation from comparability is documented with the results it produced.</li>
+            <li>Null results are published alongside positive ones. A negative result on the hypothesis is itself a finding the community can use.</li>
+          </ul>
+          <p class="small" style="margin-top:12px">No results exist for any of these arms. The comparison design is published now so partners can scrutinise — and improve — it before any compute is spent.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. dataset strategy ============ -->
+
+  <section class="section" id="data">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Dataset strategy <span class="rs-label rs-estimate" style="margin-left:4px">planning targets</span></span>
+        <h2>What the experiments would need to learn from.</h2>
+        <p>Every token count below is an ambitious long-term collection target, not an existing Quanti dataset holding. Existing permitted datasets may be used where licensing allows; the totals describe the scale the methodology is designed around, not a warehouse that already exists.</p>
+      </div>
+
+      <div class="rs-table-scroll reveal">
+        <table class="rs-table">
+          <thead><tr><th>Corpus</th><th>Token target</th><th>What it would contain</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>General software engineering &amp; coding</td>
+              <td class="num">300–600B</td>
+              <td>Permitted open-source and licensed code; programming, API and technical documentation; software-engineering explanations; algorithms and data structures; computer-science educational material; architecture examples; code-review and debugging examples.<span class="small-note">The backbone of the broad expert-training phase.</span></td>
+            </tr>
+            <tr>
+              <td>Language-specific specialist corpora</td>
+              <td class="num">150–300B</td>
+              <td>Python, Rust, C/C++, JavaScript/TypeScript, Java, Go, Swift, SQL and other relevant languages.<span class="small-note">Proportions follow each language's usefulness and quality, not an equal split. These drive the specialisation phase.</span></td>
+            </tr>
+            <tr>
+              <td>Agentic software-engineering trajectories</td>
+              <td class="num">5–20B</td>
+              <td>Complete, verifiable workflows: repository inspection, task interpretation, planning, tool selection, file editing, terminal operations, test execution, error interpretation, debugging, iterative correction, verification and final reporting.<span class="small-note">Complete trajectories prioritised over isolated tool-call examples.</span></td>
+            </tr>
+            <tr>
+              <td>Reasoning &amp; software architecture</td>
+              <td class="num">20–50B</td>
+              <td>Algorithmic reasoning, system design, architecture decisions, performance analysis, concurrency, memory management, distributed systems, database design, API design and technical problem solving.</td>
+            </tr>
+            <tr>
+              <td>Synthetic &amp; teacher-generated data</td>
+              <td class="num">20–50B</td>
+              <td>Teacher-model generation of specialist examples, code reviews, debugging tasks and agentic trajectories.<span class="small-note">Filtered and evaluated before use — synthetic data is not assumed to be high quality.</span></td>
+            </tr>
+            <tr>
+              <td>Supervised fine-tuning</td>
+              <td class="num">~1–5B</td>
+              <td>High-quality coding instructions; multi-step engineering tasks; verified repository modifications; tool-use examples; testing and debugging workflows; correctly completed agentic tasks.</td>
+            </tr>
+            <tr>
+              <td>Evaluation sets</td>
+              <td class="num">held out</td>
+              <td>Kept strictly separate from training: coding correctness, multi-language programming, repository-level engineering, agentic task completion, expert routing and specialisation, general-capability retention and inference efficiency.<span class="small-note">No benchmark test answers in training data. Ever.</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="split" style="margin-top:16px">
+        <div class="panel reveal">
+          <h3 style="margin-bottom:12px">Data governance</h3>
+          <ul class="ticks">
+            <li>Documented provenance and usage rights for every source.</li>
+            <li>Respect for repository licences and contractual restrictions.</li>
+            <li>Exclusion of unauthorised private repositories, credentials, personal information and confidential data.</li>
+            <li>Deduplication, quality filtering, and malware and unsafe-code screening where relevant.</li>
+            <li>Licence metadata attached at the document level.</li>
+            <li>Dataset versioning, contamination checks, and train/validation/test separation.</li>
+            <li>Reproducible preprocessing pipelines.</li>
+          </ul>
+        </div>
+        <div class="panel reveal" style="--d:.08s">
+          <h3 style="margin-bottom:12px">Honest qualifications</h3>
+          <ul class="ticks">
+            <li><b>No dataset of this scale exists at Quanti today.</b> The totals are targets that define the ambition and the compute conversation.</li>
+            <li><b>Not every token needs to be collected from scratch.</b> High-quality existing corpora may be licensed or reused where their terms allow.</li>
+            <li><b>Actual data requirements depend on decisions not yet made</b> — the foundation model, training objective, architecture and compute budget all move the number.</li>
+            <li>The dataset audit in months 0–2 of the timeline exists precisely to turn these ranges into real numbers.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. training methodology ============ -->
+
+  <section class="section" id="training">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Training methodology <span class="rs-label rs-proposed" style="margin-left:4px">proposed</span></span>
+        <h2>Eight phases, none of them skipped.</h2>
+        <p>The proposed pipeline, end to end. Phases 2–5 are where PES differs from conventional MoE training; the rest is the discipline any serious programme needs.</p>
+      </div>
+      <div class="grid" style="grid-template-columns:1fr 1fr">
+        <article class="card reveal" style="--d:.02s"><span class="fr-num">1</span><h3>Foundation model selection</h3><p>Investigate suitable open-weight foundations: architecture, licensing, training compatibility, MoE versus dense structure, tokeniser compatibility, available training code, existing specialist capabilities, weight availability and commercial usage rights. Compare adapting an existing foundation against training from scratch. No model has been selected.</p></article>
+        <article class="card reveal" style="--d:.06s"><span class="fr-num">2</span><h3>Foundational training</h3><p>Develop broadly capable experts on a mixture of programming, software engineering, reasoning and agentic data. The phase the specialisation phase later builds on — and must not undo.</p></article>
+        <article class="card reveal" style="--d:.1s"><span class="fr-num">3</span><h3>Progressive specialisation</h3><p>Introduce targeted training distributions for individual experts, while keeping a portion of general-purpose data mixed in to investigate retention of broader capabilities. The heart of the hypothesis.</p></article>
+        <article class="card reveal" style="--d:.14s"><span class="fr-num">4</span><h3>Router training</h3><p>Train and optimise the routing mechanism. Investigate load balancing, expert utilisation, routing stability and specialisation quality — with fixed routing as the control condition.</p></article>
+        <article class="card reveal" style="--d:.02s"><span class="fr-num">5</span><h3>Collaborative optimisation</h3><p>Jointly optimise experts and routing so specialists collaborate across domains instead of becoming isolated. The stage that separates Experiment C from Baseline B.</p></article>
+        <article class="card reveal" style="--d:.06s"><span class="fr-num">6</span><h3>Supervised fine-tuning</h3><p>Train on high-quality coding and agentic examples — the SFT corpus above — to turn raw capability into usable engineering behaviour.</p></article>
+        <article class="card reveal" style="--d:.1s"><span class="fr-num">7</span><h3>Reinforcement learning &amp; verification</h3><p>Investigate controlled software-engineering environments where outputs are evaluated by unit tests, integration tests, compilation, static analysis, task completion, correct tool usage, reliability and efficiency — in sandboxed environments.</p></article>
+        <article class="card reveal" style="--d:.14s"><span class="fr-num">8</span><h3>Evaluation &amp; release preparation</h3><p>Independent evaluation, safety testing, documentation, licensing review and model packaging — before anything is published.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. compute ============ -->
+
+  <section class="section" id="compute">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Compute requirements <span class="rs-label rs-estimate" style="margin-left:4px">planning ranges</span></span>
+        <h2>Three stages, three different machines.</h2>
+        <p>Experimental compute and full-scale model training are different animals, and no single GPU configuration serves both. The stages below are planning ranges, not a completed engineering estimate — and GPU count alone does not determine training duration.</p>
+      </div>
+
+      <div class="rs-stages">
+        <div class="rs-stage reveal">
+          <span class="rs-stage-num">1</span>
+          <h3>Architecture prototype</h3>
+          <span class="rs-gpus">4–16 modern GPUs</span>
+          <p><b>Purpose:</b> validate the progressive-specialisation hypothesis on small models, where mistakes are cheap and the experimental loop is fast.</p>
+          <ul>
+            <li>80GB-class accelerator memory where practical</li>
+            <li>Fast local NVMe storage</li>
+            <li>High-bandwidth GPU interconnect where available</li>
+          </ul>
+          <p><b>Duration:</b> ~4–8 weeks.</p>
+        </div>
+        <div class="rs-stage reveal" style="--d:.08s">
+          <span class="rs-stage-num">2</span>
+          <h3>Intermediate experiments</h3>
+          <span class="rs-gpus">32–128 modern GPUs</span>
+          <p><b>Purpose:</b> compare training methodologies (arms A, B and C) and investigate scaling behaviour of the specialisation schedule.</p>
+          <ul>
+            <li>80GB-class or higher accelerator memory</li>
+            <li>High-speed interconnect and distributed training infrastructure</li>
+            <li>Dedicated checkpoint and dataset storage</li>
+          </ul>
+          <p><b>Duration:</b> ~6–12 weeks.</p>
+        </div>
+        <div class="rs-stage reveal" style="--d:.16s">
+          <span class="rs-stage-num">3</span>
+          <h3>Large-scale model development</h3>
+          <span class="rs-gpus">~256–1,024 GPUs</span>
+          <p><b>Purpose:</b> develop and train the proposed 70B-total-parameter architecture — only if the earlier stages justify it.</p>
+          <ul>
+            <li>H100, H200 or newer comparable accelerators</li>
+            <li>High-bandwidth multi-node interconnect; expert parallelism</li>
+            <li>Distributed checkpointing, high-throughput data storage</li>
+            <li>Monitoring, fault recovery, dedicated training engineering</li>
+          </ul>
+          <p><b>Duration:</b> ~2–6 months of major training and refinement — subject to the final token budget, GPU performance, parallelism efficiency and experimentation.</p>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top:26px">
+        <div class="panel reveal">
+          <h3 style="margin-bottom:12px">Why GPU count does not decide duration</h3>
+          <p>Training time is set by the interaction of token count, achieved throughput and how much of each GPU the job can actually use. The factors that move the number:</p>
+          <ul class="ticks">
+            <li><b>GPU memory</b> — weights, optimiser state, activations and (at inference) the KV cache all compete for the same pool.</li>
+            <li><b>Communication overhead</b> — MoE training adds expert-parallel traffic and routing synchronisation that dense training does not have.</li>
+            <li><b>Checkpoint and data-pipeline throughput</b> — a fast cluster fed by a slow pipeline trains nothing.</li>
+            <li><b>GPU utilisation and fault tolerance</b> — restarts, stragglers and preemption quietly stretch every schedule.</li>
+          </ul>
+        </div>
+        <div class="panel reveal" style="--d:.08s">
+          <h3 style="margin-bottom:12px">What a 70B model weighs, by itself</h3>
+          <div class="rs-table-scroll" style="margin-top:0">
+            <table class="rs-table" style="min-width:0">
+              <thead><tr><th>Precision</th><th>Weights alone</th></tr></thead>
+              <tbody>
+                <tr><td>BF16 (16-bit)</td><td class="num">~140 GB</td></tr>
+                <tr><td>FP8 (8-bit)</td><td class="num">~70 GB</td></tr>
+                <tr><td>4-bit (idealised)</td><td class="num">~35 GB</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small" style="margin-top:12px">Weights only. Full-training memory is a multiple of this once optimiser state, activations and expert-parallel working memory are added — and inference memory (weights plus KV cache) is a different question again. The figures above exist to size conversations with infrastructure partners, not to imply any hardware is available.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8. funding ============ -->
+
+  <section class="section" id="funding">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Funding requirement <span class="rs-label rs-estimate" style="margin-left:4px">preliminary estimates</span></span>
+        <h2>What the three stages would cost to attempt.</h2>
+        <p>Transparent preliminary planning envelopes in GBP, with indicative USD equivalents. They are not supplier quotations, not guaranteed budgets, and not money Quanti has — they communicate the scale of support being sought.</p>
+      </div>
+
+      <div class="rs-funds">
+        <div class="rs-fund reveal">
+          <span class="rs-band">Scenario A · initial research prototype</span>
+          <span class="rs-amount">£100,000–£300,000</span>
+          <span class="rs-usd">indicative USD equivalent: ~$130k–$390k</span>
+          <ul>
+            <li>Small-scale GPU access (Stage 1)</li>
+            <li>Research experimentation</li>
+            <li>Dataset preparation and auditing</li>
+            <li>Storage</li>
+            <li>Evaluation</li>
+            <li>Engineering support</li>
+          </ul>
+        </div>
+        <div class="rs-fund reveal" style="--d:.08s">
+          <span class="rs-band">Scenario B · intermediate research programme</span>
+          <span class="rs-amount">£500,000–£2 million</span>
+          <span class="rs-usd">indicative USD equivalent: ~$650k–$2.6m</span>
+          <ul>
+            <li>Larger GPU allocation (Stage 2)</li>
+            <li>Distributed training experiments</li>
+            <li>Research engineering</li>
+            <li>Data pipeline development</li>
+            <li>Benchmarking</li>
+            <li>Multiple controlled experiments</li>
+          </ul>
+        </div>
+        <div class="rs-fund reveal" style="--d:.16s">
+          <span class="rs-band">Scenario C · large-scale model development</span>
+          <span class="rs-amount">£3 million–£15 million+</span>
+          <span class="rs-usd">indicative USD equivalent: ~$3.9m–$19.5m+</span>
+          <ul>
+            <li>Large GPU clusters (Stage 3)</li>
+            <li>Distributed training and networking</li>
+            <li>Research engineering across the run</li>
+            <li>Training iterations and reruns</li>
+            <li>Evaluation and model refinement</li>
+            <li>Deployment preparation</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="split" style="margin-top:26px">
+        <div class="panel reveal">
+          <h3 style="margin-bottom:12px">What moves the actual cost</h3>
+          <ul class="ticks">
+            <li>Whether compute is donated, discounted or purchased at market rates.</li>
+            <li>GPU type and availability at the time of the runs.</li>
+            <li>The number of training tokens finally chosen.</li>
+            <li>Training efficiency achieved in practice.</li>
+            <li>How many failed or repeated runs the research needs — real research reruns things.</li>
+            <li>Research staffing, data licensing, storage and networking.</li>
+            <li>Deployment requirements after training.</li>
+          </ul>
+        </div>
+        <div class="panel reveal" style="--d:.08s">
+          <h3 style="margin-bottom:12px">Cash and compute are different currencies</h3>
+          <p>The scenarios above are expressed in funding terms, but the most valuable early contribution is often <b>in-kind compute</b>: allocated GPU hours on an existing cluster, with the cash cost falling accordingly. A partner providing Stage 1 or Stage 2 compute in kind would compress Scenario A or B into a fraction of its cash figure.</p>
+          <p class="small" style="margin-top:12px">Quanti does not currently hold funding at any of these scales. The figures exist to be honest about the size of the ask, not to imply a war chest.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9. timeline ============ -->
+
+  <section class="section" id="timeline">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Project timeline <span class="rs-label rs-estimate" style="margin-left:4px">indicative</span></span>
+        <h2>Eighteen months, conditional on partners.</h2>
+        <p>The timeline assumes sufficient compute and engineering support throughout. It is not a guaranteed delivery schedule: the project may be extended, reduced or stopped depending on experimental results — and a well-founded stop is a success of the method, not a failure of the project.</p>
+      </div>
+      <ol class="timeline reveal">
+        <li><span class="when">Months 0–2</span><b>Specification</b><span class="body">Research specification, architecture design, dataset audit, foundation-model investigation and experimental planning.</span></li>
+        <li><span class="when">Months 2–4</span><b>Prototype</b><span class="body">Prototype development, initial small-scale training experiments and baseline evaluation.</span></li>
+        <li><span class="when">Months 4–6</span><b>Core experiments</b><span class="body">Progressive specialisation experiments, routing experiments and the controlled A/B/C comparison.</span></li>
+        <li><span class="when">Months 6–9</span><b>Intermediate scale</b><span class="body">Intermediate-scale training, agentic fine-tuning and evaluation.</span></li>
+        <li><span class="when">Months 9–12</span><b>Scale-up preparation</b><span class="body">Large-scale architecture refinement and preparation for major model training.</span></li>
+        <li><span class="when">Months 12–18</span><b>70B-scale development</b><span class="body">Potential 70B-scale development, evaluation, optimisation and open-weight release preparation — contingent on everything above going well.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ 10. evaluation ============ -->
+
+  <section class="section" id="evaluation">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Evaluation framework <span class="rs-label rs-proposed" style="margin-left:4px">proposed</span></span>
+        <h2>Measurement before claims.</h2>
+        <p>Public benchmarks for the outside world, custom evaluations for the questions only this project asks. No results are published until they are reproduced; no score is predicted here.</p>
+      </div>
+      <div class="split">
+        <div class="panel reveal">
+          <h3 style="margin-bottom:12px">Candidate public benchmarks</h3>
+          <div class="fr-tags">
+            <span>SWE-bench Verified</span><span>Terminal-Bench</span><span>LiveCodeBench</span><span>HumanEval+</span><span>MBPP</span><span>Aider Polyglot</span>
+          </div>
+          <p class="small" style="margin-top:14px">Benchmark candidates under consideration; their availability, current maintenance status and licensing are verified before any result is published. No benchmark results are claimed or predicted anywhere on this page — no PES model exists to run them on.</p>
+        </div>
+        <div class="panel reveal" style="--d:.08s">
+          <h3 style="margin-bottom:12px">Custom evaluations the project must build</h3>
+          <ul class="ticks">
+            <li><b>Expert specialisation</b> — do individual experts develop measurable differences in skill?</li>
+            <li><b>General capability retention</b> — do specialists retain broad capabilities after targeted training?</li>
+            <li><b>Expert collaboration</b> — can expert combinations handle tasks spanning multiple domains?</li>
+            <li><b>Routing quality</b> — does the router select genuinely useful experts?</li>
+            <li><b>Expert utilisation</b> — are experts used effectively, or do a few dominate?</li>
+            <li><b>Inference efficiency</b> — how much computation per generated token versus the baselines?</li>
+            <li><b>Agentic performance</b> — can the model complete complex software-engineering tasks with tools and verification?</li>
+          </ul>
+        </div>
+      </div>
+      <p class="rs-note reveal"><b>Success criteria:</b> quantitative thresholds will be set after the pilot experiments, informed by what the baselines actually achieve — not invented in advance. The criteria, once set, will be published here before the comparison runs.</p>
+    </div>
+  </section>
+
+  <!-- ============ 11. partnership ============ -->
+
+  <section class="section" id="partnership">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Research partnership <span class="rs-label rs-proposed" style="margin-left:4px">invitation</span></span>
+        <h2>What Quanti brings. What a partner brings.</h2>
+        <p>Quanti AI contributes the research; the missing ingredient is qualified compute and research engineering. This is an open invitation — no organisation named here has agreed to anything.</p>
+      </div>
+
+      <div class="rs-give">
+        <div class="panel reveal">
+          <span class="eyebrow"><i></i>Quanti AI contributes</span>
+          <ul class="ticks" style="margin-top:12px">
+            <li>The originating research hypothesis and its full technical specification.</li>
+            <li>Model development and existing model work — Rune 1 and Rune 2, open weights, and the training pipeline behind them.</li>
+            <li>Architecture design for the proposed target.</li>
+            <li>Training methodology, including the progressive specialisation schedule.</li>
+            <li>Dataset pipelines, provenance tooling and governance design.</li>
+            <li>Experimental design, evaluation methodology and research implementation.</li>
+          </ul>
+        </div>
+        <div class="panel reveal" style="--d:.08s">
+          <span class="eyebrow"><i></i>A partner is invited to contribute</span>
+          <ul class="ticks" style="margin-top:12px">
+            <li>GPU compute — the single largest requirement at every stage.</li>
+            <li>Distributed training expertise.</li>
+            <li>Research scientists.</li>
+            <li>Infrastructure engineering.</li>
+            <li>Storage and networking.</li>
+            <li>Model optimisation.</li>
+            <li>Commercial deployment support.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:16px">
+        <h3 style="margin-bottom:12px">Who this invitation is open to</h3>
+        <div class="fr-tags">
+          <span>AI model-training companies</span><span>GPU infrastructure providers</span><span>Major technology companies</span><span>Universities and research institutes</span><span>Open-source AI organisations</span>
+        </div>
+        <p class="small" style="margin-top:14px">A list of the kinds of organisation the programme is designed to work with — not a list of commitments. None of them has been approached with an accepted proposal; the door is simply open.</p>
+      </div>
+
+      <div class="panel reveal" style="margin-top:16px">
+        <h3 style="margin-bottom:12px">The support being requested</h3>
+        <ul class="ticks">
+          <li><b>1 · Initial GPU compute</b> for the controlled Stage 1 experiments — the smallest, cheapest, most decisive step.</li>
+          <li><b>2 · Research scientists and engineering expertise</b> to run and challenge the experimental design.</li>
+          <li><b>3 · Potential scaling to multi-node clusters</b> if — and only if — early results justify it.</li>
+          <li><b>4 · Joint research and public technical demonstrations</b> as results land.</li>
+        </ul>
+        <div class="btn-row" style="margin-top:20px">
+          <a class="btn btn-primary" href="mailto:frontier@quanti-ai.pagevo.uk?subject=Research%20collaboration%20—%20Progressive%20Expert%20Specialisation">Start a research conversation</a>
+          <a class="btn" href="../frontier.html#collaborate">How collaborations work</a>
+          <a class="btn" href="../frontier-training.html">Training architecture note</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 12. open weights ============ -->
+
+  <section class="section" id="open">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Open-weight release <span class="rs-label rs-objective" style="margin-left:4px">intended outcome</span></span>
+        <h2>The intended result is a model anyone can run.</h2>
+        <p>The intended outcome is an open-weight coding and agentic model — the same practice Quanti AI already applies to Rune 1 and Rune 2, applied to a research model.</p>
+      </div>
+      <div class="split">
+        <div class="panel reveal">
+          <h3 style="margin-bottom:12px">Public benefits</h3>
+          <ul class="ticks">
+            <li><b>Developers</b> can run it locally, on their own hardware.</li>
+            <li><b>Researchers</b> can study the architecture and the training methodology behind it.</li>
+            <li><b>Businesses</b> can deploy it inside their own infrastructure.</li>
+            <li><b>The community</b> can evaluate it independently and improve on it.</li>
+            <li><b>Builders</b> can create specialised applications around it.</li>
+          </ul>
+        </div>
+        <div class="panel reveal" style="--d:.08s">
+          <h3 style="margin-bottom:12px">What openness means here — precisely</h3>
+          <ul class="ticks">
+            <li><b>An appropriate licence will be investigated</b>, not assumed. The foundation-model choice constrains what the derivative can be licensed as.</li>
+            <li><b>Open weights are not fully open-source AI.</b> Weights, training code, datasets, documentation and evaluation results are different artefacts with different rights, and each will be released separately where its rights and safety review allow.</li>
+            <li><b>No unrestricted redistribution is promised</b> until the licence and the underlying foundation-model rights have been checked.</li>
+          </ul>
+          <p class="small" style="margin-top:12px">This matches the practice already visible on the Hugging Face quantilimited organisation — Apache-2.0 where rights allow, gated where they do not.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 13. status & limitations ============ -->
+
+  <section class="section" id="status">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Research status &amp; limitations</span>
+        <h2>Every claim on this page, classified.</h2>
+        <p>The transparency table for everything stated above. If a future version of this page promotes an item to "validated finding", it will say so with evidence.</p>
+      </div>
+      <div class="panel reveal">
+        <div class="rs-claim"><span class="rs-label rs-existing">existing capability</span><span class="rs-claim-text">Quanti AI has trained and published open-weight sparse MoE models (Rune 1 and Rune 2, 35B total / 3.2B active) and a 400k-record deep-coding dataset, and runs a repeatable single-node training and evaluation pipeline.<small>Demonstrated, on Hugging Face.</small></span></div>
+        <div class="rs-claim"><span class="rs-label rs-proposed">proposed research</span><span class="rs-claim-text">The Progressive Expert Specialisation methodology: broad expert training, progressive specialisation, capability retention, joint router optimisation.<small>The hypothesis this page exists to propose. Not validated.</small></span></div>
+        <div class="rs-claim"><span class="rs-label rs-target">experimental target</span><span class="rs-claim-text">The 70B-total / ~16B-active architecture, the specialist domains, and the A/B/C experimental comparison.<small>Design targets — subject to change with evidence.</small></span></div>
+        <div class="rs-claim"><span class="rs-label rs-estimate">preliminary estimate</span><span class="rs-claim-text">Dataset token targets, compute ranges, funding envelopes and the 18-month timeline.<small>Planning figures, not commitments or quotations.</small></span></div>
+        <div class="rs-claim"><span class="rs-label rs-objective">long-term objective</span><span class="rs-claim-text">Open-weight release of a validated model, and scale-up to the largest stages — contingent on results and partners.<small>Intended outcomes, not promises.</small></span></div>
+        <div class="rs-claim"><span class="rs-label rs-existing">existing capability</span><span class="rs-claim-text">Quanti AI's current compute: small-scale experimentation on A100-80GB accelerators.<small>Real, modest, and honestly described as such.</small></span></div>
+      </div>
+
+      <div class="panel reveal" style="margin-top:16px">
+        <h3 style="margin-bottom:12px">Commercial participation</h3>
+        <p>Quanti is open to structured commercial partnerships and licensing arrangements connected to this research — from hosted inference and enterprise deployment to joint development. Any commercial terms would be negotiated privately with the partners involved; nothing on this page constitutes an offer, an agreement or an entitlement, and no commercial arrangement currently exists.</p>
+        <p class="small" style="margin-top:10px">Enquiries: <a class="tlink" href="mailto:frontier@quanti-ai.pagevo.uk">frontier@quanti-ai.pagevo.uk</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="Quanti AI home">
+          <span class="brand-mark"><img src="../assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="brand-name">Quanti AI</span>
+        </a>
+        <p>Open AI and the tools that put it to work — built by Lucas Owen. Quanti Frontier is its open-weight research initiative.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>Frontier</h3>
+          <ul>
+            <li><a href="../frontier.html">Overview</a></li>
+            <li><a href="progressive-expert-specialisation.html">Progressive Expert Specialisation</a></li>
+            <li><a href="../frontier-training.html">Training architecture</a></li>
+            <li><a href="../frontier-base.html">Open-Base Programme</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="../products.html">Product Hunt</a></li>
+            <li><a href="../models.html">Models</a></li>
+            <li><a href="../desktop.html">Desktop</a></li>
+            <li><a href="../explication.html">Explication</a></li>
+            <li><a href="../pagevo.html">PageVo</a></li>
+            <li><a href="../about.html">Lucas Owen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Elsewhere</h3>
+          <ul>
+            <li><a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a></li>
+            <li><a href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a></li>
+            <li><a href="mailto:frontier@quanti-ai.pagevo.uk">frontier@quanti-ai.pagevo.uk</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Quanti AI · Quanti Limited · Guildford, United Kingdom</span>
+      <span>Every figure on this page is a labelled planning estimate.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/site.js?v=8" defer></script>
+</body>
+</html>
