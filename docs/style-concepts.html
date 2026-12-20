@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanti Limited — Style Concepts</title>
+<style>
+:root{--sans:ui-sans-serif,-apple-system,'SF Pro Display','Segoe UI',Roboto,Inter,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
+*,*::before,*::after{box-sizing:border-box;margin:0}
+body{font-family:var(--sans);-webkit-font-smoothing:antialiased}
+a{text-decoration:none;color:inherit}
+.concept{min-height:100vh;padding:60px 40px;position:relative;overflow:hidden}
+.concept-label{
+  position:absolute;top:20px;left:40px;z-index:10;
+  font-family:var(--mono);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;
+  padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);
+}
+.concept-label.c1{background:rgba(31,232,198,.15);color:#1fe8c6;border-color:rgba(31,232,198,.3)}
+.concept-label.c2{background:rgba(0,0,0,.08);color:#333;border-color:rgba(0,0,0,.15)}
+.concept-label.c3{background:rgba(147,112,219,.15);color:#9370db;border-color:rgba(147,112,219,.3)}
+.concept-label.c4{background:rgba(255,180,0,.15);color:#ffb400;border-color:rgba(255,180,0,.3)}
+h2{font-size:2.4rem;line-height:1.08;letter-spacing:-.03em;margin:14px 0 10px}
+h3{font-size:1rem;letter-spacing:-.01em}
+p{font-size:.92rem;line-height:1.55;opacity:.7}
+.tag{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;opacity:.5}
+.products{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
+.pcard{border-radius:16px;padding:18px;min-width:180px;transition:transform .3s,box-shadow .3s;cursor:pointer}
+.pcard:hover{transform:translateY(-4px)}
+.pcard img{width:44px;height:44px;border-radius:11px;margin-bottom:10px}
+.pcard h3{margin-bottom:4px}
+.pcard p{font-size:.78rem;line-height:1.4}
+
+/* ═══════════ CONCEPT 1: COSMOS ═══════════ */
+.c1-body{background:#030818;color:#eef4ff;min-height:100vh;padding:80px 40px;position:relative;overflow:hidden}
+.c1-body::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(800px 500px at 15% 20%,rgba(31,232,198,.08),transparent),
+             radial-gradient(700px 500px at 85% 60%,rgba(47,111,246,.12),transparent),
+             radial-gradient(600px 400px at 50% 100%,rgba(37,194,244,.06),transparent);
+  pointer-events:none}
+.c1-body::after{content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(128,176,255,.04) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(128,176,255,.04) 1px,transparent 1px);
+  background-size:72px 72px;pointer-events:none}
+.c1-body .concept-label{position:relative;top:0;left:0;display:inline-block;margin-bottom:20px}
+.c1-body h2{font-weight:780}
+.c1-body .grad{background:linear-gradient(100deg,#1fe8c6,#25c2f4,#2f6ff6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.c1-body .pcard{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid rgba(128,176,255,.14)}
+.c1-body .pcard:hover{box-shadow:0 20px 50px -20px rgba(37,194,244,.4);border-color:rgba(37,194,244,.3)}
+.c1-body .glass{position:absolute;top:8%;right:8%;width:200px;height:200px;border-radius:24px;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  display:grid;place-items:center;font-family:var(--mono);font-size:.6rem;color:rgba(255,255,255,.2);text-align:center;padding:14px}
+.c1-orb{position:absolute;border-radius:50%;filter:blur(50px);pointer-events:none}
+.c1-orb.o1{width:200px;height:200px;top:-40px;right:20%;background:radial-gradient(circle,rgba(31,232,198,.25),transparent)}
+.c1-orb.o2{width:280px;height:280px;bottom:-80px;left:10%;background:radial-gradient(circle,rgba(47,111,246,.2),transparent);animation:drift 12s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(40px,-30px) scale(1.15)}}
+
+/* ═══════════ CONCEPT 2: SWISS ═══════════ */
+.c2-body{background:#fafbfc;color:#111;min-height:100vh;padding:80px 40px;position:relative}
+.c2-body::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:#2563eb}
+.c2-body .concept-label{position:relative;top:0;left:0;display:inline-block;margin-bottom:20px;background:#eef2ff;color:#2563eb;border-color:#c7d2fe}
+.c2-body h2{font-weight:800;letter-spacing:-.04em}
+.c2-body .blue{color:#2563eb}
+.c2-body .pcard{background:#fff;border:1px solid #e5e7eb;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.c2-body .pcard:hover{box-shadow:0 8px 24px rgba(0,0,0,.08);border-color:#d1d5db;transform:translateY(-3px)}
+.c2-body .grid-bg{position:absolute;top:0;right:0;width:40%;height:60%;
+  background:linear-gradient(#f3f4f6 1px,transparent 1px),linear-gradient(90deg,#f3f4f6 1px,transparent 1px);
+  background-size:32px 32px;pointer-events:none}
+.c2-body .num{font-family:var(--mono);font-size:.7rem;color:#9ca3af;margin-bottom:6px}
+.c2-body .divider{height:1px;background:#e5e7eb;margin:24px 0}
+.c2-body .products{gap:16px}
+.c2-body .pcard img{border-radius:12px}
+
+/* ═══════════ CONCEPT 3: EDITORIAL ═══════════ */
+.c3-body{background:#f5f0eb;color:#1a1a1a;min-height:100vh;padding:80px 40px;position:relative}
+.c3-body::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:#1a1a1a}
+.c3-body .concept-label{position:relative;top:0;left:0;display:inline-block;margin-bottom:20px;background:rgba(26,26,26,.06);color:#1a1a1a;border-color:rgba(26,26,26,.15)}
+.c3-body h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:-.02em;font-size:2.8rem}
+.c3-body .accent{color:#0d7377;font-style:italic}
+.c3-body .pcard{background:#fffdf8;border:1px solid #e0d8ce;border-radius:4px}
+.c3-body .pcard:hover{box-shadow:0 4px 16px rgba(0,0,0,.06);border-color:#c8bfae}
+.c3-body .products{gap:18px}
+.c3-body .serif-num{font-family:Georgia,serif;font-size:.85rem;color:#0d7377;margin-bottom:6px}
+.c3-body .meta{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#999;margin-top:8px}
+.c3-body .rule{height:1px;background:#1a1a1a;margin:28px 0;opacity:.2}
+.c3-body .big-quote{font-family:Georgia,serif;font-size:1.3rem;line-height:1.4;color:#555;margin-top:28px;font-style:italic;max-width:480px}
+
+/* ═══════════ CONCEPT 4: TERMINAL ═══════════ */
+.c4-body{background:#0a0a0a;color:#e0e0e0;min-height:100vh;padding:80px 40px;position:relative;
+  font-family:var(--mono)}
+.c4-body::before{content:"";position:absolute;top:0;left:0;right:0;bottom:0;
+  background:repeating-linear-gradient(0deg,rgba(0,255,100,.02) 0px,rgba(0,255,100,.02) 1px,transparent 1px,transparent 3px);
+  pointer-events:none}
+.c4-body .concept-label{position:relative;top:0;left:0;display:inline-block;margin-bottom:20px;background:rgba(0,255,100,.08);color:#4ade80;border-color:rgba(0,255,100,.2)}
+.c4-body h2{font-weight:400;letter-spacing:-.01em}
+.c4-body .prompt{color:#4ade80;font-weight:400}
+.c4-body .cursor{display:inline-block;width:8px;height:1.2em;background:#4ade80;animation:blink 1s step-end infinite;vertical-align:text-bottom;margin-left:2px}
+@keyframes blink{50%{opacity:0}}
+.c4-body .pcard{background:rgba(0,255,100,.03);border:1px solid rgba(0,255,100,.15)}
+.c4-body .pcard:hover{border-color:rgba(0,255,100,.4);background:rgba(0,255,100,.06)}
+.c4-body .pcard h3{color:#4ade80;font-weight:400}
+.c4-body .pcard img{border-radius:8px;filter:grayscale(.3) brightness(.9)}
+.c4-body .products{gap:12px}
+.c4-body .meta-line{font-family:var(--mono);font-size:.62rem;color:#666;margin-top:6px}
+.c4-body .status{font-family:var(--mono);font-size:.62rem;color:#4ade80;margin-top:8px}
+.c4-body .status::before{content:"● ";font-size:.5rem;vertical-align:1px}
+.spacer{height:60px}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ CONCEPT 1: DARK COSMOS ═══════════ -->
+<div class="concept c1-body">
+  <span class="concept-label c1">Concept 1 · Dark Cosmos</span>
+  <div class="c1-orb o1"></div>
+  <div class="c1-orb o2"></div>
+  <div class="glass">aurora<br>mesh<br>gradient<br>field</div>
+  <span class="tag">Quanti Limited</span>
+  <h2>Software that<br><span class="grad">ships itself.</span></h2>
+  <p style="max-width:440px">Every product below was designed, built and shipped by one person. Open weights, open tools, open everything. This is the company behind them.</p>
+  <div class="products">
+    <div class="pcard"><img src="assets/logos/crystal.png" alt=""><h3>Crystal</h3><p>Mobile IDE. 51 languages, AI agent.</p></div>
+    <div class="pcard"><img src="assets/logos/pagevo.png" alt=""><h3>PageVo</h3><p>Web studio. Twelve free designs.</p></div>
+    <div class="pcard"><img src="assets/logos/chalk.png" alt=""><h3>Chalk</h3><p>Flashcards that mark your answers.</p></div>
+    <div class="pcard"><img src="assets/logos/orbit.png" alt=""><h3>Orbit</h3><p>Linux GPU machines in one tab.</p></div>
+  </div>
+  <p style="margin-top:20px;font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;opacity:.35">Dark cosmos · glass morphism · gradient mesh · particle field</p>
+</div>
+<div class="spacer"></div>
+
+<!-- ═══════════ CONCEPT 2: SWISS ENGINEERING ═══════════ -->
+<div class="concept c2-body">
+  <div class="grid-bg"></div>
+  <span class="concept-label c2">Concept 2 · Swiss Engineering</span>
+  <span class="tag">Quanti Limited</span>
+  <h2>We build tools<br>that <span class="blue">work.</span></h2>
+  <p style="max-width:400px">No hype. No roadmap slides. Just software you can download and use today. Every product listed here is live.</p>
+  <div class="divider"></div>
+  <div class="products">
+    <div class="pcard"><span class="num">01</span><img src="assets/logos/crystal.png" alt=""><h3>Crystal</h3><p>Mobile IDE. 51 languages. AI agent that finishes the job.</p></div>
+    <div class="pcard"><span class="num">02</span><img src="assets/logos/pagevo.png" alt=""><h3>PageVo</h3><p>Web studio. Free designs. Fixed-price builds from £75.</p></div>
+    <div class="pcard"><span class="num">03</span><img src="assets/logos/chalk.png" alt=""><h3>Chalk</h3><p>Flashcards that mark your typed answers.</p></div>
+    <div class="pcard"><span class="num">04</span><img src="assets/logos/orbit.png" alt=""><h3>Orbit</h3><p>Linux GPU machines. One local tab.</p></div>
+  </div>
+  <p style="margin-top:20px;font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;opacity:.35">Swiss · grid · numbered · precise · white</p>
+</div>
+<div class="spacer"></div>
+
+<!-- ═══════════ CONCEPT 3: EDITORIAL STUDIO ═══════════ -->
+<div class="concept c3-body">
+  <span class="concept-label c3">Concept 3 · Editorial Studio</span>
+  <span class="tag">Quanti Limited</span>
+  <h2>The company behind<br><span class="accent">eleven products.</span></h2>
+  <p style="max-width:420px">One person designs, builds and ships every piece of software here. This page is the index.</p>
+  <div class="rule"></div>
+  <div class="products">
+    <div class="pcard"><span class="serif-num">i.</span><img src="assets/logos/crystal.png" alt=""><h3>Crystal</h3><p>The mobile IDE where you edit with AI.</p><div class="meta">51 languages · on-device · iPhone</div></div>
+    <div class="pcard"><span class="serif-num">ii.</span><img src="assets/logos/pagevo.png" alt=""><h3>PageVo</h3><p>A web studio for small teams.</p><div class="meta">12 designs · hosting · from £75</div></div>
+    <div class="pcard"><span class="serif-num">iii.</span><img src="assets/logos/chalk.png" alt=""><h3>Chalk</h3><p>Flashcards that mark your answers.</p><div class="meta">Free · offline · browser</div></div>
+    <div class="pcard"><span class="serif-num">iv.</span><img src="assets/logos/orbit.png" alt=""><h3>Orbit</h3><p>GPU machines in one tab.</p><div class="meta">macOS · SSH · RunPod</div></div>
+  </div>
+  <div class="big-quote">"I build the tools I wish existed, ship them in public, and give them away."</div>
+  <p style="margin-top:14px;font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;opacity:.35">Editorial · serif · warm · roman numerals · human</p>
+</div>
+<div class="spacer"></div>
+
+<!-- ═══════════ CONCEPT 4: TERMINAL ═══════════ -->
+<div class="concept c4-body">
+  <span class="concept-label c4">Concept 4 · Terminal</span>
+  <span class="prompt">quantilimited $<span class="cursor"></span></span>
+  <h2>Everything I've built.<br>All of it live.</h2>
+  <p style="max-width:440px;color:#999">No roadmaps. No slides. Every product below compiles, runs and ships today. Built by one person, in public.</p>
+  <div class="products">
+    <div class="pcard"><img src="assets/logos/crystal.png" alt=""><h3>crystal</h3><p>Mobile IDE. 51 languages. AI agent.</p><div class="meta-line">iOS · Swift · on-device inference</div><div class="status">live</div></div>
+    <div class="pcard"><img src="assets/logos/pagevo.png" alt=""><h3>pagevo</h3><p>Web studio. 12 free templates.</p><div class="meta-line">SaaS · hosting · Cloudflare</div><div class="status">live</div></div>
+    <div class="pcard"><img src="assets/logos/chalk.png" alt=""><h3>chalk</h3><p>Flashcards that mark answers.</p><div class="meta-line">browser · offline · Ollama</div><div class="status">live</div></div>
+    <div class="pcard"><img src="assets/logos/orbit.png" alt=""><h3>orbit</h3><p>GPU machines in one tab.</p><div class="meta-line">macOS · SSH · RunPod · Kaggle</div><div class="status">live</div></div>
+  </div>
+  <p style="margin-top:20px;font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;opacity:.35">Terminal · monospace · green-on-black · raw · indie</p>
+</div>
+
+</body>
+</html>
