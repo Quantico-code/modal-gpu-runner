@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -52,7 +53,7 @@
       <a class="announce hero-rise" href="#rune-2"><b>Rune 2</b> — our deep-coding specialist, live on Hugging Face <span class="arr" aria-hidden="true">→</span></a>
       <span class="eyebrow hero-rise" style="--i:0"><i></i>Hugging Face · quantilimited</span>
       <h1 class="hero-rise" style="--i:1">Fast, smart models.<br><span class="grad-text">Free to download.</span></h1>
-      <p class="lede hero-rise" style="--i:2">Every model Quanti AI publishes lives on Hugging Face: Rune 2 (our deep-coding specialist, live now), Rune 1, the Paragraph family and the gated Xenon-1 text-to-3D tiers.</p>
+      <p class="lede hero-rise" style="--i:2">Every model Quanti AI publishes lives on Hugging Face: Rune 2 (our deep-coding specialist, live now), Rune 1, the Paragraph family and the gated Xenon-1 text-to-3D tiers. Rune 1 and Rune 2 are fine-tunes of Qwen4-35B-A3B (Apache-2.0, © 2026 Alibaba Cloud), published under the Apache License 2.0 with attribution in their LICENSE and NOTICE files; they are not affiliated with or endorsed by Alibaba Cloud.</p>
       <p class="small hero-rise" style="--i:3;margin-top:10px">Every model here can be downloaded and run from the <a href="desktop-models.html#models" style="color:#1FE8C6;font-weight:600">Quanti AI desktop app</a>.</p>
       <div class="btn-row hero-rise" style="--i:3">
         <a class="btn btn-primary" href="#rune-2">Start with Rune 2
@@ -76,6 +77,7 @@
             <span class="eyebrow"><i></i>Rune 2 · our deep-coding specialist</span>
             <h2 style="margin:12px 0 14px">Rune 2</h2>
             <p>A dedicated deep-coding model, trained in full 16-bit (bf16) — the training pass never touches quantized weights. It trains on NVIDIA A100s and publishes to Hugging Face straight from the run, so the weights you download are the ones it trained on.</p>
+            <p>Rune 2 is a fine-tune of Qwen4-35B-A3B (Apache-2.0), continued from Rune 1's 16-bit merge — not a model trained from scratch. It is published under the Apache License 2.0; attribution and the list of changes are in the repository's LICENSE and NOTICE files.</p>
             <p>Rune 2 is live now and becomes the default Quanti AI model for Crystal and Explication.</p>
             <div class="btn-row" style="margin-top:20px">
               <a class="btn btn-primary" href="https://huggingface.co/quantilimited/rune-2" target="_blank" rel="noopener">Open the Hugging Face repo
@@ -88,15 +90,19 @@
           <div>
             <dl class="spec">
               <div><dt>Model</dt><dd>35B total · 3.2B active parameters</dd></div>
-              <div><dt>Training</dt><dd>Quanti AI's deep-coding corpus, purpose-trained</dd></div>
-              <div><dt>Precision</dt><dd>Trained in 16-bit bf16 — the base is never quantized during training</dd></div>
+              <div><dt>Base</dt><dd>Fine-tune of Qwen4-35B-A3B (Apache-2.0), via Rune 1 BF16</dd></div>
+              <div><dt>Training</dt><dd>Quanti AI's deep-coding corpus, continued LoRA in bf16</dd></div>
+              <div><dt>Precision</dt><dd>Trained in 16-bit bf16 — the training base is never quantized</dd></div>
               <div><dt>Weights</dt><dd>16-bit BF16 · 3 shards, ~112 GB</dd></div>
               <div><dt>Status</dt><dd>Live · Hugging Face</dd></div>
               <div><dt>Repo</dt><dd>quantilimited/rune-2</dd></div>
+              <div><dt>Licence</dt><dd>Apache-2.0 — LICENSE and NOTICE in the repo</dd></div>
             </dl>
             <div class="chips" style="margin-top:18px">
               <span class="chip hot">Live on Hugging Face</span>
               <span class="chip">Trained in 16-bit</span>
+              <span class="chip">Apache-2.0</span>
+              <span class="chip">Fine-tune of Qwen4-35B-A3B</span>
             </div>
           </div>
         </div>
@@ -112,6 +118,7 @@
             <span class="eyebrow"><i></i>Rune 1 · the original release</span>
             <h2 style="margin:12px 0 14px">Rune 1</h2>
             <p>A 35B open-weights coding model with 3.2B active parameters, purpose-built for deep coding. It runs in 4-bit on a 24 GB GPU — fast, open and improving every week.</p>
+            <p>Rune 1 is a LoRA fine-tune of Qwen4-35B-A3B (Apache-2.0), merged and published under the Apache License 2.0; attribution and the list of changes are in the repository's LICENSE and NOTICE files.</p>
             <p>Rune 1 launched on Product Hunt on December 19 and lives on Hugging Face.</p>
             <div class="btn-row" style="margin-top:20px">
               <a class="btn btn-primary" href="https://huggingface.co/quantilimited/rune-1" target="_blank" rel="noopener">Open the Hugging Face repo
@@ -124,11 +131,13 @@
           <div>
             <dl class="spec">
               <div><dt>Model</dt><dd>35B total · 3.2B active parameters</dd></div>
-              <div><dt>Training</dt><dd>Purpose-built for deep coding</dd></div>
+              <div><dt>Base</dt><dd>LoRA fine-tune of Qwen4-35B-A3B (Apache-2.0)</dd></div>
+              <div><dt>Training</dt><dd>Quanti AI's deep-coding corpus, fine-tuned</dd></div>
               <div><dt>Weights</dt><dd>4-bit · 64.1 GB, 2 shards or 16-bit BF16 · 114 GB, 33 shards</dd></div>
               <div><dt>Runs on</dt><dd>A 24 GB GPU (4-bit) · an 80 GB GPU with offload (16-bit)</dd></div>
               <div><dt>Release</dt><dd>December 19, 2026 · Product Hunt</dd></div>
               <div><dt>Repo</dt><dd>quantilimited/rune-1</dd></div>
+              <div><dt>Licence</dt><dd>Apache-2.0 — LICENSE and NOTICE in the repo</dd></div>
             </dl>
           </div>
         </div>

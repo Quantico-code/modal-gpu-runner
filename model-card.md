@@ -1,7 +1,9 @@
+
 ---
 license: apache-2.0
 library_name: transformers
 pipeline_tag: text-generation
+base_model: Qwen/Qwen4-35B-A3B
 language:
   - en
 tags:
@@ -17,6 +19,8 @@ tags:
 # Rune 1
 
 **Rune 1** is Quanti AI's most powerful release ever: a fast, smart open-weights coding model — 35B total parameters with 3.2B active per token (sparse mixture-of-experts). It ships in two builds: the 4-bit (NF4) merged checkpoint in this repository, 64.1 GB across two shards, built for a 24 GB GPU; and a full-quality 16-bit (BF16) merge in [quantilimited/rune-1-bf16](https://huggingface.co/quantilimited/rune-1-bf16), 114 GB across 33 shards, for an 80 GB GPU with CPU offload.
+
+Rune 1 is a fine-tune of [Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (Apache-2.0, © 2026 Alibaba Cloud) and is published under the Apache License 2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). It is an independent Quanti AI release, not an official Qwen or Alibaba Cloud model.
 
 It was trained on a large private deep-coding corpus: 400,000 examples of real-world software work — whole-repo reads, cross-file edits, test-driven fixes and build repair — with response-only supervision over long 24k-token packed rows.
 
@@ -122,11 +126,12 @@ A chat template is bundled with the model (`chat_template.jinja`).
 ## Training details
 
 - **Corpus:** 400,000 deep-coding examples (private), streamed as packed 24,576-token rows
-- **Method:** 4-bit (NF4) quantized LoRA fine-tuning — r=32, alpha=64, targeting all attention and expert projections
+- **Base model:** Qwen4-35B-A3B (Apache-2.0, © 2026 Alibaba Cloud)
+- **Method:** 4-bit (NF4) quantized LoRA (QLoRA) fine-tuning — r=32, alpha=64, targeting all attention and expert projections; the LoRA adapter is merged into the base weights
 - **Supervision:** response-only labels; completion tokens only
 - **Schedule:** lr 1e-4, cosine decay, effective batch 32
 - **Cadence:** the trained fraction of the corpus grows every monthly cycle; each cycle resumes from the last checkpoint on fresh examples
-- **Release format:** 4-bit merged weights (this repo) and a 16-bit (BF16) merge ([rune-1-bf16](https://huggingface.co/quantilimited/rune-1-bf16))
+- **Release formats:** this repository is a 4-bit (NF4, bitsandbytes) export of the merged weights (2 shards); a 16-bit (BF16) merge of the same fine-tune is in [rune-1-bf16](https://huggingface.co/quantilimited/rune-1-bf16)
 
 ## Roadmap
 
@@ -134,6 +139,14 @@ A chat template is bundled with the model (`chat_template.jinja`).
 2. Publish holdout and GPQA measurements for base vs. trained
 3. Longer context and agentic tool-use tuning
 
+## Changes from Qwen4-35B-A3B
+
+- The base is [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) (Apache-2.0, © 2026 Alibaba Cloud); no model code changes.
+- Weights: Qwen4-35B-A3B was fine-tuned with LoRA on Quanti AI's deep-coding corpus, the adapter was merged, and this repository holds a 4-bit (NF4, bitsandbytes) export of the merged weights (2 newly written safetensors shards).
+- Added: chat_template.jinja, tokenizer.json, LICENSE, NOTICE.
+- Modified: .gitattributes, config.json (bitsandbytes quantization_config added), generation_config.json, model.safetensors.index.json, processor_config.json, tokenizer_config.json.
+- The base repository files README-tokenizer.md, configuration.json, encoding_qwen4.py, preprocessor_config.json, processing_qwen4.py, qwen4_detector.py, tiktoken.model, tokenization_qwen4.py and tokenizer-compat/ are not bundled here.
+
 ## License
 
-Apache-2.0. Built by **Quanti AI**.
+Apache License, Version 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE). Upstream Qwen4-35B-A3B © 2026 Alibaba Cloud; modifications © 2026 Quanti AI (Quantico-code). Rune 1 is an independent release and is not affiliated with or endorsed by Alibaba Cloud or the Qwen team.
