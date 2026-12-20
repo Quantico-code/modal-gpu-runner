@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The studio — what ships inside Quanti AI for Mac</title>
+<meta name="description" content="Chat with live metrics, Forge, Agents, Knowledge, Browser, Skills, a 19-topic Help tour and 17 themes — the studio that grows around the model in Quanti AI for Mac.">
+<meta name="theme-color" content="#050a26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quanti AI">
+<meta property="og:title" content="The studio — Quanti AI for Mac">
+<meta property="og:description" content="Chat, Forge, Agents, Knowledge, Browser, Skills, Harnesses, a Help tour and 17 themes.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Quantico-code/modal-gpu-runner/main/docs/assets/desktop/04-installed-chat.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/desktop.css?v=1">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Quanti AI home">
+    <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+    <span class="brand-name">Quanti AI</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main">
+    <a href="products.html">Products <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="crystal.html">Crystal <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="models.html">Models <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="desktop.html" aria-current="page">Desktop <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="frontier.html">Frontier <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="explication.html">Explication <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="pagevo.html">PageVo <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="about.html">About <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a class="nav-cta" href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <nav class="d-subnav" aria-label="Desktop app pages">
+    <a href="desktop.html">Overview</a>
+    <a href="desktop-models.html">Models</a>
+    <a href="desktop-studio.html" aria-current="page">The studio</a>
+    <a href="desktop-install.html">Install</a>
+  </nav>
+
+  <section class="page-hero">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <div class="wrap">
+      <span class="eyebrow hero-rise" style="--i:0"><i></i>The studio · Quanti AI for Mac</span>
+      <h1 class="hero-rise" style="--i:1">A full studio<br><span class="grad-text">grows around the model.</span></h1>
+      <p class="lede hero-rise" style="--i:2">The Model Shop is the front door. Behind it: Chat with live metrics, a measured 3D Forge loop, mission boards, local knowledge search, a built-in browser, skills, harnesses and 17 themes.</p>
+      <div class="btn-row hero-rise" style="--i:3">
+        <a class="btn btn-primary" href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download for macOS</a>
+        <a class="btn" href="desktop-models.html">The models in the shop</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="bento">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>More than a shop</span>
+        <h2>Everything the window holds.</h2>
+      </div>
+
+      <div class="bento">
+
+        <div class="tile tile-chat reveal">
+          <span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8 10h8M8 13.5h5"/></svg></span>
+          <h3>Chat</h3>
+          <p>Live token and speed metrics, an automatic context window, Markdown answers and a library of every model you installed.</p>
+          <img src="assets/desktop/04-installed-chat.png" width="1320" height="805" loading="lazy" decoding="async" alt="Quanti AI Chat with the model menu ready and live hardware readings in the Inspector.">
+        </div>
+
+        <div class="tile tile-forge reveal" style="--d:.06s">
+          <span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg></span>
+          <h3>Forge</h3>
+          <p>A measured 3D asset loop: describe an idea, build it, capture it and review it, with the run recorded step by step.</p>
+        </div>
+
+        <div class="tile tile-agents reveal" style="--d:.12s">
+          <span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6M9 13h6M9 17h3"/></svg></span>
+          <h3>Agents &amp; Missions</h3>
+          <p>Plan work and follow a mission board. The bundled runs are labelled samples.</p>
+        </div>
+
+        <div class="tile tile-knowledge reveal">
+          <span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h9l5 5v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M14 4v5h5M9 13h6M9 16.5h4"/></svg></span>
+          <h3>Knowledge</h3>
+          <p>Add folders of your own documents and search them locally from Chat.</p>
+        </div>
+
+        <div class="tile tile-browser reveal" style="--d:.06s">
+          <span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.4 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.4-3.8-8.5s1.3-6.1 3.8-8.5z"/></svg></span>
+          <h3>Browser &amp; Connectors</h3>
+          <p>A built-in browser and connectors for the tools you already use.</p>
+        </div>
+
+        <div class="tile tile-skills reveal" style="--d:.12s">
+          <span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/><circle cx="19" cy="17" r="1.6"/></svg></span>
+          <h3>Skills &amp; Harnesses</h3>
+          <p>Reusable skills and a harness for every engine, from local servers to CLI agents.</p>
+        </div>
+
+        <div class="tile tile-help reveal">
+          <span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.2a2.6 2.6 0 0 1 5 .8c0 1.7-2.4 2-2.4 3.4M12 16.6h.01"/></svg></span>
+          <h3>Help tour</h3>
+          <p>19 topics with real screenshots and an Open page shortcut on every one.</p>
+          <img src="assets/desktop/06-help-tour.png" width="1320" height="805" loading="lazy" decoding="async" alt="The Quanti AI Help page with the topic list and the Start here walkthrough.">
+        </div>
+
+        <div class="tile tile-themes reveal" style="--d:.06s">
+          <span class="t-icon"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".4"/><path d="M12 12a4.2 4.2 0 1 0 4.2 4.2c0-2.4-2-4.2-4.2-4.2z"/></svg></span>
+          <h3>17 themes</h3>
+          <p>From a calm Quanti navy to animated palettes, with a reduced-motion respectful renderer.</p>
+        </div>
+
+      </div>
+      <p class="bento-note reveal">Honest footnote: Image, Video, Agents and Missions are bundled samples in v1.0. Forge captures, Knowledge search, the Browser and hardware readings are real.</p>
+    </div>
+  </section>
+
+  <section class="section" id="frontier-band">
+    <div class="wrap">
+      <div class="fr-band reveal">
+        <div class="fr-band-in">
+          <div>
+            <span class="eyebrow">Quanti Frontier · our research programme</span>
+            <h2>Built in public, stage by stage.</h2>
+            <p>Quanti AI for Mac is the front door. Quanti Frontier is the long-term research programme behind it: open-weight foundation models that compete on reasoning, coding, mathematics and agentic work.</p>
+            <div class="btn-row" style="margin-top:20px">
+              <a class="btn btn-primary" href="frontier.html">Explore Quanti Frontier</a>
+            </div>
+          </div>
+          <div>
+            <div class="fr-status-list">
+              <div class="fr-step">
+                <div class="fr-step-top"><code>01 · Stage 1 — Research Foundation</code><span class="chip hot">Under way</span></div>
+                <p>Rune 1 and Rune 2 open weights, a 400k-record deep-coding dataset, a repeatable single-node pipeline, small-scale A100-80GB experiments.</p>
+              </div>
+              <div class="fr-step">
+                <div class="fr-step-top"><code>02–05 · Later stages</code><span class="chip">Planned</span></div>
+                <p>Architecture and training research, tool-use and agentic research, advanced model development, frontier-scale training and open release.</p>
+              </div>
+            </div>
+            <span class="fr-pill">256+ GPU cluster: long-term objective, not available</span>
+            <div class="fr-tags">
+              <span>Foundation models</span><span>Advanced reasoning</span><span>Agentic intelligence</span><span>Software engineering</span><span>Efficient intelligence</span><span>Open research</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="d-cta reveal">
+        <div class="wrap">
+          <img class="cta-mark" src="assets/logo.png" alt="Quanti AI logo" width="64" height="64">
+          <h2>Fast. Smart. Offline.</h2>
+          <p>Download Quanti AI for Mac and run Rune 2, Rune 1 or any Hugging Face model on your own machine.</p>
+          <div class="btn-row" style="justify-content:center;margin-top:26px">
+            <a class="btn btn-primary" href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download for macOS</a>
+            <a class="btn" href="desktop-install.html">How to install</a>
+            <a class="btn" href="desktop-models.html">The models in the shop</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Quanti AI home">
+          <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="brand-name">Quanti AI</span>
+        </a>
+        <p>Open AI and the tools that put it to work — built by Lucas Owen.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="products.html">Product Hunt</a></li>
+            <li><a href="crystal.html">Crystal</a></li>
+            <li><a href="models.html">Models</a></li>
+            <li><a href="desktop.html">Desktop</a></li>
+            <li><a href="frontier.html">Frontier</a></li>
+            <li><a href="explication.html">Explication</a></li>
+            <li><a href="pagevo.html">PageVo</a></li>
+            <li><a href="about.html">Lucas Owen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Desktop app</h3>
+          <ul>
+            <li><a href="desktop.html">Quanti AI for Mac</a></li>
+            <li><a href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download</a></li>
+            <li><a href="https://github.com/Quantico-code/local-studio" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.producthunt.com/products/rune-2-3?launch=rune-2-3" target="_blank" rel="noopener">Product Hunt</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Elsewhere</h3>
+          <ul>
+            <li><a href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a></li>
+            <li><a href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a></li>
+            <li><a href="https://quantico-code.github.io/quanti-tools/" target="_blank" rel="noopener">Quanti Tools</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Quanti AI. Built by Lucas Owen.</span>
+      <span>Quanti AI for Mac · v1.0 · Fast. Smart. Offline.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js?v=8" defer></script>
+</body>
+</html>

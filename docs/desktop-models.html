@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Models in the shop — Rune 2 and Rune 1 in Quanti AI for Mac</title>
+<meta name="description" content="Rune 2 and Rune 1 sit at the top of the Quanti AI Model Shop. See their real sizes, precision and licences — then press Get and run them locally on MLX, Ollama or llama.cpp.">
+<meta name="theme-color" content="#050a26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quanti AI">
+<meta property="og:title" content="Models in the shop — Quanti AI for Mac">
+<meta property="og:description" content="Rune 2 and Rune 1 at the top of the shop, the Quanti AI shelf beneath, and 47 curated open-weight models.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Quantico-code/modal-gpu-runner/main/docs/assets/desktop/02-rune-2.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/desktop.css?v=1">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Quanti AI home">
+    <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+    <span class="brand-name">Quanti AI</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main">
+    <a href="products.html">Products <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="crystal.html">Crystal <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="models.html">Models <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="desktop.html" aria-current="page">Desktop <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="frontier.html">Frontier <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="explication.html">Explication <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="pagevo.html">PageVo <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="about.html">About <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a class="nav-cta" href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <nav class="d-subnav" aria-label="Desktop app pages">
+    <a href="desktop.html">Overview</a>
+    <a href="desktop-models.html" aria-current="page">Models</a>
+    <a href="desktop-studio.html">The studio</a>
+    <a href="desktop-install.html">Install</a>
+  </nav>
+
+  <section class="page-hero">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <div class="wrap">
+      <span class="eyebrow hero-rise" style="--i:0"><i></i>Models in the shop · Quanti AI for Mac</span>
+      <h1 class="hero-rise" style="--i:1">Rune 2 and Rune 1,<br><span class="grad-text">at the top of the shop.</span></h1>
+      <p class="lede hero-rise" style="--i:2">The Quanti models lead the Model Shop, with the whole family on the shelf beneath — and 47 curated open-weight models below that. Press Get on any of them.</p>
+      <div class="btn-row hero-rise" style="--i:3">
+        <a class="btn btn-primary" href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download for macOS</a>
+        <a class="btn" href="models.html">The models on this site</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="models">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Flagship and original</span>
+        <h2>Two hero cards, one purpose: deep coding.</h2>
+        <p>Both are live on Hugging Face under quantilimited, Apache-2.0, and both appear as hero cards in the shop the moment you open the app.</p>
+      </div>
+
+      <div class="spot-grid">
+
+        <div class="spot grad reveal">
+          <div class="spot-in">
+            <span class="spot-tag">Flagship</span>
+            <h3>Rune 2</h3>
+            <p class="spot-sub">Deep-coding specialist. 35B total, 3.2B active, trained in full 16-bit bf16.</p>
+            <dl class="spec">
+              <div><dt>Parameters</dt><dd>35B total · 3.2B active</dd></div>
+              <div><dt>Precision</dt><dd>16-bit bf16, 3 shards</dd></div>
+              <div><dt>Download</dt><dd>about 104 GB (MLX snapshot) · 112 GB full repo</dd></div>
+              <div><dt>Licence</dt><dd>Apache-2.0</dd></div>
+              <div><dt>Status</dt><dd>Live on Hugging Face</dd></div>
+            </dl>
+            <div class="spot-links">
+              <a class="btn btn-primary btn-sm" href="https://huggingface.co/quantilimited/rune-2" target="_blank" rel="noopener">View on Hugging Face</a>
+              <a class="btn btn-sm" href="models.html">Models page</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="spot glass reveal" style="--d:.08s">
+          <div class="spot-in">
+            <span class="spot-tag">Original</span>
+            <h3>Rune 1</h3>
+            <p class="spot-sub">The original 35B / 3.2B open deep-coding model.</p>
+            <dl class="spec">
+              <div><dt>Parameters</dt><dd>35B total · 3.2B active</dd></div>
+              <div><dt>Precision</dt><dd>4-bit on a 24 GB GPU (2 shards), 16-bit (33 shards)</dd></div>
+              <div><dt>Download</dt><dd>about 64 GB · 16-bit about 114 GB</dd></div>
+              <div><dt>Licence</dt><dd>Apache-2.0</dd></div>
+              <div><dt>Status</dt><dd>Live on Hugging Face</dd></div>
+            </dl>
+            <div class="spot-links">
+              <a class="btn btn-primary btn-sm" href="https://huggingface.co/quantilimited/rune-1" target="_blank" rel="noopener">View on Hugging Face</a>
+              <a class="btn btn-sm" href="models.html">Models page</a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <p class="small reveal" style="margin-top:22px">Large models need room. Quanti AI checks your free disk space before every file download and tells you when a model will not fit (Ollama pulls are managed by Ollama).</p>
+
+      <div class="win-wrap reveal" style="margin-top:26px;max-width:900px">
+        <div class="win">
+          <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><b>Rune 2 — product page</b></div>
+          <img src="assets/desktop/02-rune-2.png" width="1320" height="805" loading="lazy" decoding="async" alt="The Rune 2 product page in Quanti AI showing the 104.26 GB MLX snapshot read live from Hugging Face and a note that this disk is too small.">
+          <figcaption>The shop reads the real MLX snapshot size from Hugging Face and checks it against your free disk space before anything downloads.</figcaption>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="shelf">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>The Quanti AI shelf</span>
+        <h2>The whole family, one shelf.</h2>
+      </div>
+      <div class="shelf-band reveal">
+        <div>
+          <b>The shelf in the shop</b>
+          <p>Paragraph for writing — Paragraph-Lite, Paragraph-Turbo, Paragraph-Novel and Paragraph-Ace. Xenon-1 for text-to-3D (gated, non-commercial, with access requested on Hugging Face). Plus curated models from Qwen, Meta, Google, Mistral, DeepSeek, OpenAI, Moonshot, Z.ai, MiniMax, Microsoft, IBM and NVIDIA.</p>
+        </div>
+        <a class="btn btn-primary" href="models.html">Browse the models</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="library">
+    <div class="wrap">
+      <div class="panel featured-card reveal">
+        <div class="split">
+          <div>
+            <span class="eyebrow"><i></i>Your library</span>
+            <h2 style="margin:12px 0 14px">Everything you've got, one click from Chat.</h2>
+            <p>Every model the shop installs lands in your library, grouped by engine. Press Use and Chat opens on the right engine — mlx_lm.server on Apple Silicon, Ollama's tags or llama-server with your chosen GGUF quant.</p>
+            <div class="btn-row" style="margin-top:18px">
+              <a class="btn btn-primary" href="desktop-install.html">Install the app</a>
+              <a class="btn" href="desktop-studio.html">Tour the studio</a>
+            </div>
+          </div>
+          <div>
+            <div class="win-wrap">
+              <div class="win">
+                <div class="win-bar" aria-hidden="true"><i></i><i></i><i></i><b>Quanti AI — Library</b></div>
+                <img src="assets/desktop/07-library.png" width="1320" height="805" loading="lazy" decoding="async" alt="The Quanti AI library view with installed models grouped by engine.">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Quanti AI home">
+          <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="brand-name">Quanti AI</span>
+        </a>
+        <p>Open AI and the tools that put it to work — built by Lucas Owen.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="products.html">Product Hunt</a></li>
+            <li><a href="crystal.html">Crystal</a></li>
+            <li><a href="models.html">Models</a></li>
+            <li><a href="desktop.html">Desktop</a></li>
+            <li><a href="frontier.html">Frontier</a></li>
+            <li><a href="explication.html">Explication</a></li>
+            <li><a href="pagevo.html">PageVo</a></li>
+            <li><a href="about.html">Lucas Owen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Desktop app</h3>
+          <ul>
+            <li><a href="desktop.html">Quanti AI for Mac</a></li>
+            <li><a href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download</a></li>
+            <li><a href="https://github.com/Quantico-code/local-studio" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.producthunt.com/products/rune-2-3?launch=rune-2-3" target="_blank" rel="noopener">Product Hunt</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Elsewhere</h3>
+          <ul>
+            <li><a href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a></li>
+            <li><a href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a></li>
+            <li><a href="https://quantico-code.github.io/quanti-tools/" target="_blank" rel="noopener">Quanti Tools</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Quanti AI. Built by Lucas Owen.</span>
+      <span>Quanti AI for Mac · v1.0 · Fast. Smart. Offline.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js?v=8" defer></script>
+</body>
+</html>

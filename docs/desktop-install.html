@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install — Quanti AI for Mac</title>
+<meta name="description" content="Download Quanti AI for Mac free from GitHub Releases, or install with one terminal command. System requirements, first-launch steps and honest answers.">
+<meta name="theme-color" content="#050a26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quanti AI">
+<meta property="og:title" content="Install — Quanti AI for Mac">
+<meta property="og:description" content="Free, open source, local. Download the latest release or run the one-line install script.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Quantico-code/modal-gpu-runner/main/docs/assets/desktop/01-shop.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="stylesheet" href="assets/site.css?v=8">
+<link rel="stylesheet" href="assets/desktop.css?v=1">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Quanti AI home">
+    <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+    <span class="brand-name">Quanti AI</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main">
+    <a href="products.html">Products <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="crystal.html">Crystal <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="models.html">Models <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="desktop.html" aria-current="page">Desktop <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="frontier.html">Frontier <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="explication.html">Explication <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="pagevo.html">PageVo <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="about.html">About <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a class="nav-cta" href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <nav class="d-subnav" aria-label="Desktop app pages">
+    <a href="desktop.html">Overview</a>
+    <a href="desktop-models.html">Models</a>
+    <a href="desktop-studio.html">The studio</a>
+    <a href="desktop-install.html" aria-current="page">Install</a>
+  </nav>
+
+  <section class="page-hero">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <div class="wrap">
+      <span class="eyebrow hero-rise" style="--i:0"><i></i>Download · Quanti AI for Mac · v1.0.0</span>
+      <h1 class="hero-rise" style="--i:1">Free. Open source.<br><span class="grad-text">Yours.</span></h1>
+      <p class="lede hero-rise" style="--i:2">Two ways in: download the zip from GitHub Releases, or let the install script do it from the terminal. Either way, no account and no telemetry.</p>
+      <div class="btn-row hero-rise" style="--i:3">
+        <a class="btn btn-primary" href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download for macOS</a>
+        <a class="btn" href="https://github.com/Quantico-code/local-studio/releases" target="_blank" rel="noopener">All releases</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Install</span>
+        <h2>Two honest ways to install.</h2>
+      </div>
+
+      <div class="install-grid">
+        <div>
+          <div class="steps reveal">
+            <div class="step">
+              <b>1 · Download the latest release from GitHub.</b>
+              <p>The zip is built from the public repository — check the tag if you like.</p>
+              <div class="btn-row">
+                <a class="btn btn-primary btn-sm" href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download QuantiAI-1.0.0.zip</a>
+              </div>
+            </div>
+            <div class="step">
+              <b>2 · Unzip it and move QuantiAI.app to Applications.</b>
+              <p>Drag it over like any other Mac app.</p>
+            </div>
+            <div class="step">
+              <b>3 · First launch only: right-click the app in Finder and choose Open.</b>
+              <p>The build is ad-hoc signed, not notarised. macOS asks once; after that it opens normally.</p>
+            </div>
+          </div>
+
+          <div class="term reveal" style="--d:.1s">
+            <div class="term-row">
+              <code id="installCmd">curl -fsSL https://raw.githubusercontent.com/Quantico-code/local-studio/main/scripts/install-release.sh | bash</code>
+              <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+            </div>
+            <span class="copy-status" id="copyStatus" role="status" aria-live="polite"></span>
+            <p class="term-cap">Or this one line. Installs to ~/Applications and clears the macOS quarantine flag.</p>
+          </div>
+        </div>
+
+        <div class="req-card reveal" style="--d:.08s">
+          <h3>System requirements</h3>
+          <ul>
+            <li>macOS 12 Monterey or later</li>
+            <li>Intel or Apple Silicon (universal build)</li>
+            <li>MLX needs Apple Silicon; Ollama and llama.cpp run on both</li>
+            <li>Free disk space equal to the model, plus 64 MB</li>
+            <li>Optional: Ollama, llama.cpp (<code style="font-family:ui-monospace,Menlo,monospace;font-size:.85em">llama-server</code>) or <code style="font-family:ui-monospace,Menlo,monospace;font-size:.85em">mlx-lm</code> for the engine you pick</li>
+          </ul>
+          <div class="links" style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="plink" href="https://github.com/Quantico-code/local-studio" target="_blank" rel="noopener">GitHub repository</a>
+            <a class="plink" href="https://github.com/Quantico-code/local-studio/releases" target="_blank" rel="noopener">All releases</a>
+            <a class="plink" href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face models</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>FAQ</span>
+        <h2>The honest answers.</h2>
+      </div>
+
+      <div class="faq reveal">
+        <details open>
+          <summary>Is Quanti AI really free?</summary>
+          <div class="faq-a">Yes. The app is open source and the Quanti AI weights are free on Hugging Face (Rune 1, Rune 2 and Paragraph-Ace are Apache-2.0; Xenon-1 is gated and non-commercial).</div>
+        </details>
+        <details>
+          <summary>Does the app include models?</summary>
+          <div class="faq-a">No. The shop downloads them straight from <a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">huggingface.co</a>. Ollama tags use Ollama's own store.</div>
+        </details>
+        <details>
+          <summary>Which engine should I pick?</summary>
+          <div class="faq-a">MLX on Apple Silicon for speed, Ollama for the simplest one-click tags, llama.cpp for GGUF quants on any Mac (including Intel).</div>
+        </details>
+        <details>
+          <summary>Can my Mac run Rune 2?</summary>
+          <div class="faq-a">Rune 2's MLX snapshot is about 104 GB (about 112 GB in the full repository) and Rune 1's about 64 GB. You need that much free disk space, plus enough memory to load the model. Before a file download the shop shows the numbers and refuses anything that will not fit. Ollama pulls are managed by Ollama.</div>
+        </details>
+        <details>
+          <summary>Why does macOS warn me on first launch?</summary>
+          <div class="faq-a">The build is ad-hoc signed and not notarised yet. Right-click → Open once, or use the install script above.</div>
+        </details>
+        <details>
+          <summary>Does it send my data anywhere?</summary>
+          <div class="faq-a">Chat requests go only to the engine you choose on your own Mac, unless you pick a cloud harness. No account, no analytics, no telemetry. An optional Hugging Face token is stored in the macOS Keychain.</div>
+        </details>
+        <details>
+          <summary>What is the difference between Quanti AI the company and Quanti AI the app?</summary>
+          <div class="faq-a">Quanti AI builds the models, the <a href="frontier.html">Frontier research programme</a> and this studio. The app is how you run the models locally.</div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="d-cta reveal">
+        <div class="wrap">
+          <img class="cta-mark" src="assets/logo.png" alt="Quanti AI logo" width="64" height="64">
+          <h2>Fast. Smart. Offline.</h2>
+          <p>Download Quanti AI for Mac and run Rune 2, Rune 1 or any Hugging Face model on your own machine.</p>
+          <div class="btn-row" style="justify-content:center;margin-top:26px">
+            <a class="btn btn-primary" href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download for macOS</a>
+            <a class="btn" href="https://www.producthunt.com/products/rune-2-3?launch=rune-2-3" target="_blank" rel="noopener">Product Hunt</a>
+            <a class="btn" href="https://github.com/Quantico-code/local-studio" target="_blank" rel="noopener">GitHub</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="index.html" aria-label="Quanti AI home">
+          <span class="brand-mark"><img src="assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="brand-name">Quanti AI</span>
+        </a>
+        <p>Open AI and the tools that put it to work — built by Lucas Owen.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="products.html">Product Hunt</a></li>
+            <li><a href="crystal.html">Crystal</a></li>
+            <li><a href="models.html">Models</a></li>
+            <li><a href="desktop.html">Desktop</a></li>
+            <li><a href="frontier.html">Frontier</a></li>
+            <li><a href="explication.html">Explication</a></li>
+            <li><a href="pagevo.html">PageVo</a></li>
+            <li><a href="about.html">Lucas Owen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Desktop app</h3>
+          <ul>
+            <li><a href="desktop.html">Quanti AI for Mac</a></li>
+            <li><a href="https://github.com/Quantico-code/local-studio/releases/latest" target="_blank" rel="noopener">Download</a></li>
+            <li><a href="https://github.com/Quantico-code/local-studio" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.producthunt.com/products/rune-2-3?launch=rune-2-3" target="_blank" rel="noopener">Product Hunt</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Elsewhere</h3>
+          <ul>
+            <li><a href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a></li>
+            <li><a href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a></li>
+            <li><a href="https://quantico-code.github.io/quanti-tools/" target="_blank" rel="noopener">Quanti Tools</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Quanti AI. Built by Lucas Owen.</span>
+      <span>Quanti AI for Mac · v1.0 · Fast. Smart. Offline.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js?v=8" defer></script>
+<script>
+(function () {
+  'use strict';
+  var btn = document.getElementById('copyBtn');
+  var status = document.getElementById('copyStatus');
+  var cmd = document.getElementById('installCmd');
+  if (!btn || !cmd) return;
+  var timer = 0;
+  var done = function () {
+    btn.textContent = 'Copied';
+    status.textContent = 'Copied to clipboard';
+    if (timer) window.clearTimeout(timer);
+    timer = window.setTimeout(function () {
+      btn.textContent = 'Copy';
+      status.textContent = '';
+    }, 2000);
+  };
+  btn.addEventListener('click', function () {
+    var text = cmd.textContent.trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback(text); });
+    } else { fallback(text); }
+  });
+  function fallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* no-op */ }
+    document.body.removeChild(ta);
+  }
+})();
+</script>
+</body>
+</html>
