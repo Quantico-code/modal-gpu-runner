@@ -4,7 +4,7 @@
    navy #050a26, mint→cyan→blue gradient, glass panels.
    ========================================================= */
 
-.d-subnav{max-width:1180px;margin:0 auto;padding:14px 24px 0;display:flex;gap:8px;flex-wrap:wrap}
+.d-subnav{max-width:1180px;margin:0 auto;padding:86px 24px 0;display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:3}
 .d-subnav a{font-size:.82rem;font-weight:600;color:rgba(238,242,255,.65);padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.12);transition:color .2s,border-color .2s,background .2s}
 .d-subnav a:hover{color:#fff;border-color:rgba(255,255,255,.28)}
 .d-subnav a[aria-current="page"]{color:#051022;background:linear-gradient(100deg,#1FE8C6,#25C2F4);border-color:transparent}
