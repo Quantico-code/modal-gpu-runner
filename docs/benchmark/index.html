@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quanti Code Intelligence Benchmark (QCIB) — independent coding-model evaluation, in development</title>
+<meta name="description" content="The Quanti Code Intelligence Benchmark is an independent, transparent and reproducible coding AI benchmark in development: evaluating how AI models reason, write, debug and engineer software — and what capability costs in compute.">
+<meta name="theme-color" content="#050a26">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Quanti AI">
+<meta property="og:title" content="Quanti Code Intelligence Benchmark (QCIB)">
+<meta property="og:description" content="An independent coding intelligence benchmark in development — measuring how AI models reason, write, debug and engineer software, and how capability relates to computational efficiency.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Quantico-code/modal-gpu-runner/main/brand/logo.png">
+<meta property="og:url" content="https://quanti-ai.pagevo.uk/benchmark/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../assets/logo.png">
+<link rel="stylesheet" href="../assets/site.css?v=8">
+<link rel="stylesheet" href="../assets/research.css?v=2">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Quanti AI home">
+    <span class="brand-mark"><img src="../assets/logo.png" alt="" width="38" height="38"></span>
+    <span class="brand-name">Quanti AI</span>
+  </a>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="siteNav" aria-label="Open menu">
+    <span></span><span></span>
+  </button>
+  <nav class="site-nav" id="siteNav" aria-label="Main">
+    <a href="../products.html">Products <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../crystal.html">Crystal <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../models.html">Models <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../desktop.html">Desktop <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../frontier.html">Frontier <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="index.html" aria-current="page">Benchmark <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../explication.html">Explication <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../pagevo.html">PageVo <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a href="../about.html">About <span class="nav-arrow" aria-hidden="true">›</span></a>
+    <a class="nav-cta" href="mailto:frontier@quanti-ai.pagevo.uk?subject=QCIB%20—%20benchmark%20enquiry">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+
+  <nav class="rs-subnav" aria-label="Research pages">
+    <a href="../frontier.html">Frontier overview</a>
+    <a href="index.html" aria-current="page">QCIB</a>
+    <a href="../frontier/progressive-expert-specialisation.html">Progressive Expert Specialisation</a>
+    <a href="../frontier-training.html">Training architecture note</a>
+  </nav>
+
+  <!-- ============ 1. hero ============ -->
+
+  <section class="page-hero fr-hero">
+    <span class="orb orb-a" aria-hidden="true"></span>
+    <span class="orb orb-b" aria-hidden="true"></span>
+    <div class="wrap">
+      <span class="eyebrow hero-rise" style="--i:0"><i></i>Quanti Frontier · independent evaluation initiative</span>
+      <h1 class="hero-rise" style="--i:1">Quanti Code<br><span class="grad-text">Intelligence Benchmark.</span></h1>
+      <p class="hero-rise" style="--i:2;font-weight:600;font-size:1.05rem;color:#eef2ff">Understanding what makes an AI model genuinely capable at software engineering.</p>
+      <p class="lede hero-rise" style="--i:3">The Quanti Code Intelligence Benchmark is an independent evaluation initiative being developed by Quanti AI. It aims to measure coding-model capabilities across a broad range of software engineering tasks, with particular attention to reasoning, reliability, practical usefulness and computational efficiency.</p>
+      <div class="btn-row hero-rise" style="--i:4">
+        <a class="btn btn-primary" href="#objectives">Read the objectives
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </a>
+        <a class="btn" href="#methodology">How it will work</a>
+      </div>
+      <div class="chips hero-rise" style="--i:5">
+        <span class="chip hot">In development</span>
+        <span class="chip">Independent</span>
+        <span class="chip">Reproducible by design</span>
+        <span class="chip">No results published yet</span>
+      </div>
+      <dl class="fr-status hero-rise" style="--i:6">
+        <div><dt>Status</dt><dd>In development — infrastructure and methodology being designed</dd></div>
+        <div><dt>Leaderboard</dt><dd>Coming soon — no model has been evaluated yet</dd></div>
+        <div><dt>Results</dt><dd>None. No scores, rankings or claims are published.</dd></div>
+        <div><dt>Run by</dt><dd>Quanti AI, the research subsidiary of Quanti Limited</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ============ 2. objectives ============ -->
+
+  <section class="section" id="objectives">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Research objectives <span class="rs-label rs-proposed" style="margin-left:4px">proposed</span></span>
+        <h2>What QCIB is being built to do.</h2>
+        <p>Five objectives, stated plainly. They define the benchmark; they are not accomplishments.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card reveal" style="--d:.02s"><span class="fr-num">01</span><h3>Reproducible evaluations</h3><p>Establish coding-model evaluations that others can rerun and check — fixed tasks, fixed conditions, published methodology.</p></article>
+        <article class="card reveal" style="--d:.06s"><span class="fr-num">02</span><h3>Practical capability</h3><p>Measure software engineering usefulness, not just code that compiles: does the model's work hold up in a real repository?</p></article>
+        <article class="card reveal" style="--d:.1s"><span class="fr-num">03</span><h3>General vs specialised</h3><p>Investigate measurable differences between general-purpose models and specialised coding models — and what specialisation actually buys.</p></article>
+        <article class="card reveal" style="--d:.02s"><span class="fr-num">04</span><h3>Reliability</h3><p>Evaluate reliability beyond single-shot generation: failure modes, recovery, and behaviour on the second and third attempt.</p></article>
+        <article class="card reveal" style="--d:.06s"><span class="fr-num">05</span><h3>Cost of capability</h3><p>Explore the relationship between computational cost and coding performance — what a point of capability costs in time, tokens and hardware.</p></article>
+        <article class="card reveal" style="--d:.1s"><span class="fr-num">06</span><h3>Transparency</h3><p>Publish the methodology, task designs and evaluation artefacts where licensing and security permit, so results can be challenged.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. evaluation categories ============ -->
+
+  <section class="section" id="categories">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Evaluation categories <span class="rs-label rs-proposed" style="margin-left:4px">proposed dimensions</span></span>
+        <h2>Seven ways to look at coding intelligence.</h2>
+        <p>Proposed evaluation dimensions. Each names what it would measure; none has been implemented yet, and the list may change as the methodology is validated.</p>
+      </div>
+      <div class="grid grid-3">
+
+        <article class="card reveal" style="--d:.02s">
+          <span class="fr-num">A</span>
+          <h3>Code Generation</h3>
+          <p>How effectively models translate natural-language requirements into working code.</p>
+          <div class="meta"><span class="chip">Functional correctness</span><span class="chip">Requirement adherence</span><span class="chip">Edge-case handling</span><span class="chip">Code quality</span></div>
+        </article>
+
+        <article class="card reveal" style="--d:.08s">
+          <span class="fr-num">B</span>
+          <h3>Debugging &amp; Error Resolution</h3>
+          <p>The ability to identify, understand and resolve software defects.</p>
+          <div class="meta"><span class="chip">Fault identification</span><span class="chip">Correctness of fixes</span><span class="chip">Regression prevention</span><span class="chip">Explanation quality</span></div>
+        </article>
+
+        <article class="card reveal" style="--d:.14s">
+          <span class="fr-num">C</span>
+          <h3>Software Engineering &amp; Architecture</h3>
+          <p>Designing and implementing larger software systems, not single functions.</p>
+          <div class="meta"><span class="chip">Architectural reasoning</span><span class="chip">Component design</span><span class="chip">Maintainability</span><span class="chip">Integration correctness</span></div>
+        </article>
+
+        <article class="card reveal" style="--d:.02s">
+          <span class="fr-num">D</span>
+          <h3>Repository Understanding</h3>
+          <p>Comprehending an existing codebase before changing it.</p>
+          <div class="meta"><span class="chip">Multi-file comprehension</span><span class="chip">Dependency understanding</span><span class="chip">Code navigation</span><span class="chip">Change impact analysis</span></div>
+        </article>
+
+        <article class="card reveal" style="--d:.08s">
+          <span class="fr-num">E</span>
+          <h3>Long-Context Coding</h3>
+          <p>Handling larger codebases and lengthy technical instructions without losing the thread.</p>
+          <div class="meta"><span class="chip">Context retention</span><span class="chip">Cross-file consistency</span><span class="chip">Long-task completion</span><span class="chip">Instruction adherence</span></div>
+        </article>
+
+        <article class="card reveal" style="--d:.14s">
+          <span class="fr-num">F</span>
+          <h3>Reasoning &amp; Planning</h3>
+          <p>The quality of the reasoning and planning that precedes implementation.</p>
+          <div class="meta"><span class="chip">Problem decomposition</span><span class="chip">Planning accuracy</span><span class="chip">Tool selection</span><span class="chip">Multi-step completion</span></div>
+        </article>
+
+        <article class="card reveal" style="--d:.2s">
+          <span class="fr-num">G</span>
+          <h3>Computational Efficiency</h3>
+          <p>The relationship between model performance and inference resources.</p>
+          <div class="meta"><span class="chip">Time to completion</span><span class="chip">Token consumption</span><span class="chip">Inference cost</span><span class="chip">Performance per budget</span></div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. methodology ============ -->
+
+  <section class="section" id="methodology">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Benchmark methodology <span class="rs-label rs-proposed" style="margin-left:4px">proposed</span></span>
+        <h2>How QCIB intends to operate.</h2>
+        <p>Six stages from task design to publication. The design principle throughout: conditions a reviewer can reproduce, and numbers a reader can trust.</p>
+      </div>
+
+      <div class="panel reveal fr-diagram">
+        <svg class="fr-flow" viewBox="0 0 968 150" role="img" aria-label="Proposed benchmark pipeline: task design, test isolation, automated evaluation, human assessment, statistical analysis, then publication.">
+          <g class="fr-node">
+            <rect x="6" y="34" width="128" height="60" rx="14"/><text x="70" y="59">Task</text><text x="70" y="77">design</text>
+          </g>
+          <g class="fr-node">
+            <rect x="164" y="34" width="128" height="60" rx="14"/><text x="228" y="59">Test</text><text x="228" y="77">isolation</text>
+          </g>
+          <g class="fr-node fr-node-hi">
+            <rect x="322" y="34" width="128" height="60" rx="14"/><text x="386" y="59">Automated</text><text x="386" y="77">evaluation</text>
+          </g>
+          <g class="fr-node">
+            <rect x="480" y="34" width="128" height="60" rx="14"/><text x="544" y="59">Human</text><text x="544" y="77">assessment</text>
+          </g>
+          <g class="fr-node">
+            <rect x="638" y="34" width="118" height="60" rx="14"/><text x="697" y="59">Statistical</text><text x="697" y="77">analysis</text>
+          </g>
+          <g class="fr-node fr-node-out">
+            <rect x="786" y="34" width="118" height="60" rx="14"/><text x="845" y="59">Publication</text><text x="845" y="77">of results</text>
+          </g>
+          <g class="fr-link">
+            <path d="M138 64h20"/><path d="M296 64h20"/><path d="M454 64h20"/><path d="M612 64h20"/><path d="M760 64h20"/>
+          </g>
+          <text x="484" y="132" class="fr-mono">methodology, task designs and evaluation artefacts published where licensing and security permit</text>
+        </svg>
+        <p class="fr-cap">Proposed pipeline — the benchmark is in development and none of these stages has run at scale yet.</p>
+      </div>
+
+      <div class="grid" style="margin-top:16px;grid-template-columns:1fr 1fr">
+        <div class="panel reveal">
+          <h3 style="margin-bottom:12px">The six stages</h3>
+          <ul class="ticks">
+            <li><b>1 · Task design.</b> Develop carefully specified software-engineering problems, with defined inputs, environments and success conditions.</li>
+            <li><b>2 · Test isolation.</b> Models receive equivalent instructions, tools and execution conditions — no hidden advantages, no contamination.</li>
+            <li><b>3 · Automated evaluation.</b> Reproducible tests wherever objective verification is possible: compilation, test suites, static analysis.</li>
+            <li><b>4 · Human assessment.</b> Structured human review for the qualities automated tests cannot reliably measure — clarity, maintainability, explanation quality.</li>
+            <li><b>5 · Statistical analysis.</b> Report sample sizes, uncertainty and limitations alongside every result.</li>
+            <li><b>6 · Publication.</b> Publish methodology, results and evaluation artefacts where licensing and security permit.</li>
+          </ul>
+        </div>
+        <div class="panel reveal" style="--d:.08s">
+          <h3 style="margin-bottom:12px">What QCIB aims to distinguish</h3>
+          <p>A single number hides more than it shows. The benchmark is designed to keep these five things apart:</p>
+          <ul class="ticks">
+            <li><b>Functional correctness</b> — does the produced code work?</li>
+            <li><b>Code quality</b> — is it code a team would want to keep?</li>
+            <li><b>Reasoning capability</b> — can the model decompose and plan, visibly?</li>
+            <li><b>Practical engineering usefulness</b> — does the end-to-end work hold up in a repository?</li>
+            <li><b>Computational efficiency</b> — what did the capability cost?</li>
+          </ul>
+          <p class="small" style="margin-top:12px">No claim is made that one numerical score can capture every aspect of coding intelligence. QCIB is being designed to report across dimensions, not to collapse them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. leaderboard preview ============ -->
+
+  <section class="section" id="leaderboard">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Leaderboard <span class="rs-label rs-estimate" style="margin-left:4px">coming soon</span></span>
+        <h2>Leaderboard coming soon.</h2>
+        <p>No model has been evaluated yet. Nothing below is a result — the shape of the table is shown so the community can see what will be published, and challenge it before it exists.</p>
+      </div>
+      <div class="panel reveal">
+        <div class="rs-table-scroll" style="margin-top:0">
+          <table class="rs-table">
+            <thead><tr><th>Model</th><th>Overall</th><th>Reasoning</th><th>Engineering</th><th>Efficiency</th></tr></thead>
+            <tbody>
+              <tr><td>To be evaluated</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+              <tr><td>To be evaluated</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+              <tr><td>To be evaluated</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" style="margin-top:14px">Model evaluations and public rankings will be introduced following the completion of the benchmark infrastructure and validation of the evaluation methodology. When results arrive, they will be published with sample sizes, uncertainty and methodology — not as bare numbers.</p>
+      </div>
+
+      <div class="panel reveal" style="margin-top:16px">
+        <div class="split">
+          <div>
+            <h3 style="margin-bottom:10px">Interested in having your model evaluated?</h3>
+            <p>Model developers, open-source maintainers and research groups can register interest now. When the evaluation infrastructure is validated, participants will receive the task specification and evaluation conditions in advance — nothing is run before the methodology is published.</p>
+          </div>
+          <div style="align-self:center">
+            <a class="btn btn-primary" href="mailto:frontier@quanti-ai.pagevo.uk?subject=QCIB%20—%20Register%20interest%20in%20model%20evaluation">Register Interest</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6. frontier connection ============ -->
+
+  <section class="section" id="frontier-connection">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Quanti Frontier connection</span>
+        <h2>Beyond measuring intelligence.<br>Exploring how to build it more efficiently.</h2>
+        <p>QCIB provides the evaluation framework. <a class="tlink" href="../frontier.html">Quanti Frontier</a> is Quanti AI's proposed research initiative exploring specialised coding models and computationally efficient architectures. The two are intended to inform each other: the benchmark measures what the research builds, and the research pursues what the benchmark reveals.</p>
+      </div>
+
+      <div class="panel reveal fr-diagram">
+        <svg class="fr-flow" viewBox="0 0 968 190" role="img" aria-label="QCIB and Quanti Frontier informing each other: the benchmark measures what the research builds, and the research pursues what the benchmark reveals.">
+          <g class="fr-node fr-node-hi">
+            <rect x="40" y="40" width="300" height="110" rx="16"/><text x="190" y="70">QCIB</text>
+            <text x="190" y="96" class="fr-mono">evaluation framework</text>
+            <text x="190" y="118" class="fr-mono">what models can actually do</text>
+          </g>
+          <g class="fr-node">
+            <rect x="628" y="40" width="300" height="110" rx="16"/><text x="778" y="70">Quanti Frontier</text>
+            <text x="778" y="96" class="fr-mono">architecture &amp; capability research</text>
+            <text x="778" y="118" class="fr-mono">how to build models better</text>
+          </g>
+          <g class="fr-link">
+            <path d="M344 78h280"/>
+            <path d="M344 112h280" transform="translate(0,0)"/>
+            <path d="M344 78l14-6M344 78l14 6"/>
+            <path d="M624 118l14-6M624 118l14 6" transform="translate(-280,0)"/>
+          </g>
+          <text x="484" y="66" class="fr-mono">measures what the research builds</text>
+          <text x="484" y="140" class="fr-mono">pursues what the benchmark reveals</text>
+          <text x="484" y="176" class="fr-mono">neither initiative claims demonstrated superiority today — both are proposals</text>
+        </svg>
+        <p class="fr-cap">The intended relationship. Both initiatives are in development or at proposal stage; neither has results to point at yet.</p>
+      </div>
+
+      <div class="panel reveal" style="margin-top:16px">
+        <h3 style="margin-bottom:12px">Research themes at Quanti Frontier</h3>
+        <div class="fr-tags">
+          <span>Mixture-of-Experts architectures</span><span>Dynamic expert specialisation</span><span>Programming-language specialisation</span><span>Inference efficiency</span><span>Coding-model training &amp; fine-tuning</span><span>Benchmark-driven model development</span>
+        </div>
+        <p class="small" style="margin-top:14px">These are research directions under proposal — including Progressive Expert Specialisation, the flagship MoE training methodology specified in full on the <a class="tlink" href="../frontier/progressive-expert-specialisation.html">research page</a>. No proposed architecture has demonstrated superiority, and none will be claimed until measured — by something exactly like this benchmark.</p>
+        <div class="btn-row" style="margin-top:18px">
+          <a class="btn" href="../frontier.html">Explore Quanti Frontier</a>
+          <a class="btn" href="../frontier/progressive-expert-specialisation.html">Read the flagship project</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7. collaboration ============ -->
+
+  <section class="section" id="collaborate">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow"><i></i>Research collaboration <span class="rs-label rs-proposed" style="margin-left:4px">invitation</span></span>
+        <h2>Help shape the future of coding intelligence.</h2>
+        <p>Quanti welcomes discussions with organisations and researchers interested in coding-model evaluation, specialised AI architectures and computational efficiency. We are particularly interested in research collaboration, benchmark development, technical mentorship and infrastructure support.</p>
+      </div>
+      <div class="grid grid-3">
+        <article class="card reveal" style="--d:.02s">
+          <span class="fr-num">R</span>
+          <h3>Research partners</h3>
+          <p>Joint experiments, methodology development and technical research — universities, laboratories and independent researchers who want to challenge and improve the benchmark design.</p>
+        </article>
+        <article class="card reveal" style="--d:.08s">
+          <span class="fr-num">I</span>
+          <h3>Infrastructure partners</h3>
+          <p>Compute resources, cloud infrastructure and model-evaluation support — the practical foundation the benchmark needs to run at scale.</p>
+        </article>
+        <article class="card reveal" style="--d:.14s">
+          <span class="fr-num">T</span>
+          <h3>Technology partners</h3>
+          <p>Model providers, evaluation tooling and open-source ecosystem collaboration — from task contributions to making results reproducible everywhere.</p>
+        </article>
+      </div>
+      <div class="panel reveal" style="margin-top:16px">
+        <p>Open to AI research laboratories, universities, foundation-model developers, cloud and GPU infrastructure providers, independent AI researchers and open-source AI communities. No organisation named as a category has committed to anything — the invitation is genuine and open.</p>
+        <div class="btn-row" style="margin-top:18px">
+          <a class="btn btn-primary" href="mailto:frontier@quanti-ai.pagevo.uk?subject=QCIB%20—%20Discuss%20a%20research%20partnership">Discuss a Research Partnership</a>
+          <a class="btn" href="../frontier.html#collaborate">How Frontier collaborations work</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="Quanti AI home">
+          <span class="brand-mark"><img src="../assets/logo.png" alt="" width="38" height="38"></span>
+          <span class="brand-name">Quanti AI</span>
+        </a>
+        <p>Open AI and the tools that put it to work — built by Lucas Owen. Quanti Frontier is its open-weight research initiative.</p>
+      </div>
+      <div class="footer-cols">
+        <div>
+          <h3>Research</h3>
+          <ul>
+            <li><a href="../frontier.html">Quanti Frontier</a></li>
+            <li><a href="index.html">Code Intelligence Benchmark</a></li>
+            <li><a href="../frontier/progressive-expert-specialisation.html">Progressive Expert Specialisation</a></li>
+            <li><a href="../frontier-training.html">Training architecture</a></li>
+            <li><a href="../frontier-base.html">Open-Base Programme</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="../products.html">Product Hunt</a></li>
+            <li><a href="../models.html">Models</a></li>
+            <li><a href="../desktop.html">Desktop</a></li>
+            <li><a href="../explication.html">Explication</a></li>
+            <li><a href="../pagevo.html">PageVo</a></li>
+            <li><a href="../about.html">Lucas Owen</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Elsewhere</h3>
+          <ul>
+            <li><a href="https://huggingface.co/quantilimited" target="_blank" rel="noopener">Hugging Face</a></li>
+            <li><a href="https://github.com/Quantico-code" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://www.producthunt.com/@quantico_code" target="_blank" rel="noopener">Product Hunt</a></li>
+            <li><a href="mailto:frontier@quanti-ai.pagevo.uk">frontier@quanti-ai.pagevo.uk</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Quanti AI · Quanti Limited · Guildford, United Kingdom</span>
+      <span>QCIB is in development. No benchmark results have been published.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../assets/site.js?v=8" defer></script>
+</body>
+</html>
